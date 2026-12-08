@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
-import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=7'
-import { summarize, renderOverview } from './overview.js?v=1'
-import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy } from './taxonomy.js?v=5'
+import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=8'
+import { summarize, renderOverview, renderTrend } from './overview.js?v=2'
+import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy, typeMix, mixMarkup } from './taxonomy.js?v=6'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -533,10 +533,10 @@ function renderInicio() {
   document.getElementById('metrics-inicio').innerHTML=[['Transferencias propias netas',fmt(transfers)],['Tasa de ahorro de flujo registrado',savings],['Reembolsos',fmt(a.refunds)],['Ingresos únicos',fmt(a.unique)]].map(([l,v])=>'<div class="metric"><div class="metric-label">'+l+'</div><div class="metric-value neutral">'+v+'</div></div>').join('')
   renderInsights()
   renderChartMensual(state.movs)
+  renderTrend(document.getElementById('trend-insights'),state.movs,{esGasto,esExtra,esIngresoNormal,esIngresoExtra,esReembolso,montoIngreso},{fmt,esc,nombreMes,selected:state.mesSeleccionado,nowMonth:new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santiago',year:'numeric',month:'2-digit'}).format(new Date()),onMonth:key=>{state.mesSeleccionado=key;renderInicio();document.getElementById('f-mes-inicio').scrollIntoView({behavior:'smooth',block:'center'})}})
   renderChartCategoria(movs)
   renderChartIngresos(movs)
   renderChartInterno(movs)
-  renderChartTipo(movs)
   renderTopMovs(movs)
 }
 
@@ -624,8 +624,9 @@ function renderChartCategoria(movs) {
       }
     }
   })
-  const explorer=mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,getOwner:()=>state.userId,loadAliases:loadMerchantAliases,writeAliases:writeMerchantAliases,esGasto,fmt,fmtK,nombreMes,esc})
-  renderHierarchy(document.getElementById('category-hierarchy'),grouped,{fmt,esc,periodLabel:state.mesSeleccionado?nombreMes(state.mesSeleccionado):'Todo el histórico',selected:state.categoryFocus,openLeaf:explorer.open,onSelect:id=>{state.categoryFocus=id;renderChartCategoria(movs);const active=[...document.querySelectorAll('#category-hierarchy .tax-card')].find(b=>b.dataset.tax===id);active?.focus({preventScroll:true})}})
+  const explorer=mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,getOwner:()=>state.userId,loadAliases:loadMerchantAliases,writeAliases:writeMerchantAliases,esGasto,fmt,fmtK,nombreMes,esc,typeMix,mixMarkup})
+  renderHierarchy(document.getElementById('category-hierarchy'),grouped,{fmt,esc,periodLabel:state.mesSeleccionado?nombreMes(state.mesSeleccionado):'Todo el histórico',selected:state.categoryFocus,openLeaf:explorer.open,onSelect:id=>{state.categoryFocus=id;renderChartCategoria(movs);const active=[...document.querySelectorAll('#category-hierarchy .tax-card')].find(b=>b.dataset.tax===id);active?.focus({preventScroll:true});if(id)document.querySelector('.tax-detail')?.scrollIntoView({behavior:'smooth',block:'start'})}})
+  renderChartTipo(focused?movs.filter(m=>categoryFor(m).id===focused.id):movs,focused?.name)
 }
 
 function renderChartIngresos(movs) {
@@ -659,10 +660,11 @@ function renderChartInterno(movs) {
   })
 }
 
-function renderChartTipo(movs) {
+function renderChartTipo(movs,scope) {
+  document.getElementById('type-chart-title').textContent=scope?'Composición · '+scope:'Distribución por tipo';
   const porTipo = { Necesario: 0, Prescindible: 0, 'Sin clasificar': 0 }
   movs.forEach(m => {
-    if (!esGasto(m) || esExtra(m)) return
+    if (!esGasto(m)) return
     if (m.tipo === 'Necesario') porTipo.Necesario += m.cargo
     else if (m.tipo === 'Prescindible') porTipo.Prescindible += m.cargo
     else porTipo['Sin clasificar'] += m.cargo
@@ -672,7 +674,7 @@ function renderChartTipo(movs) {
   if (state.charts.tipo) state.charts.tipo.destroy()
   state.charts.tipo = new Chart(document.getElementById('chart-tipo'), {
     type: 'doughnut',
-    data: { labels, datasets: [{ data: Object.values(porTipo), backgroundColor: ['#6ee7a8','#fbbf60','#f87171'], borderColor: '#241f35', borderWidth: 2 }] },
+    data: { labels, datasets: [{ data: Object.values(porTipo), backgroundColor: ['#8aa9ff','#e5b877','#788ba7'], borderColor: '#141c2a', borderWidth: 2 }] },
     options: { responsive: true, maintainAspectRatio: false,
       plugins: {
         legend: { position: 'bottom', labels: { color: '#e8e4f0', font: { size: 12 }, padding: 12 } },

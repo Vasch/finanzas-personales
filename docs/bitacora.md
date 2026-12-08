@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — UX analítica de flujo y gasto ajustable
+
+- Nueva vista de flujo habitual con escala común, meses seleccionables, rango 6/12/todo, resultado mensual medio de meses con evidencia básica y eventos extraordinarios separados. Conserva gráfico total desplegable. No confundir resultado habitual con saldo o patrimonio.
+- Composición Necesario / Prescindible / Sin tipo por categoría y subcategoría, sincronizada con período y filtros del explorador; gráfico de tipo sigue categoría seleccionada e incluye extraordinarios conforme a egresos brutos. Sin cambios de datos, esquema ni importadores.
+- Referencias de UX: Monarch Cash Flow, Copilot Cash Flow y YNAB Spending Trends. Validación de cálculo y contratos; prueba visual autenticada pendiente.
+
+
 ## 2026-12-08 — Clasificación puntual de artículos personales y del hogar
 
 - Se clasificaron dos compras confirmadas por el propietario según el producto adquirido. Se consolidaron las variantes de un comercio multiproducto sin asignar categorías a compras cuyo contenido se desconoce. Sin cambios de montos ni reglas generales de clasificación.

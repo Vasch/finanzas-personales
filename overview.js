@@ -19,3 +19,26 @@ export function renderOverview(root,a,{fmt,esc,nombreMes,onPending,onImport}){
  root.querySelector('[data-review]')?.addEventListener('click',onPending);
  root.querySelector('[data-import]')?.addEventListener('click',onImport);
 }
+
+
+// Historial de flujo ordinario: separa eventos únicos; no mezcla escalas.
+export function trendSnapshot(movs,h,nowMonth,range=6){
+ const valid=movs.filter(m=>/^\d{4}-\d{2}-\d{2}$/.test(m.fecha||''));
+ const keys=[...new Set(valid.map(m=>m.fecha.slice(0,7)))].sort();if(!keys.length)return {months:[],reference:[],average:null};
+ const end=keys.at(-1),start=keys[0],months=[];let [y,n]=start.split('-').map(Number);
+ for(let i=0;i<1200;i++){const key=y+'-'+String(n).padStart(2,'0');if(key>end)break;const a=summarize(valid,key,h),ongoing=key>=nowMonth,covered=a.count>0&&a.bank>0&&a.hasIncome;months.push({key,...a,ongoing,covered,ordinary:a.income-a.normal});if(++n===13){n=1;y++}}
+ const shown=range==='all'?months:months.slice(-Number(range));
+ const reference=shown.filter(a=>a.covered&&!a.ongoing),average=reference.length?reference.reduce((s,a)=>s+a.ordinary,0)/reference.length:null;
+ return {months:shown,reference,average}
+}
+let trendRange='6';
+export function renderTrend(root,movs,h,{fmt,esc,nombreMes,selected,onMonth,nowMonth}){
+ if(!root)return;
+ const {months,reference,average}=trendSnapshot(movs,h,nowMonth,trendRange),max=Math.max(1,...months.flatMap(a=>[a.income,Math.max(0,a.normal)])),pct=v=>Math.max(0,Math.min(100,v/max*100));
+ const monthLabel=k=>nombreMes(k),sign=v=>(v>0?'+':'')+fmt(v),covered=a=>a.covered&&!a.ongoing;
+ const rows=[...months].reverse().map(a=>'<button class="trend-row '+(selected===a.key?'is-selected':'')+'" type="button" data-trend-month="'+a.key+'" aria-pressed="'+(selected===a.key)+'"><span class="trend-month"><b>'+esc(monthLabel(a.key))+'</b><small>'+(!a.count?'Sin registros':a.ongoing?'Mes en curso':!a.covered?'Cobertura parcial':'')+'</small></span><span class="trend-pair"><span><i class="trend-income" style="width:'+pct(a.income)+'%"></i></span><span><i class="trend-spend" style="width:'+pct(a.normal)+'%"></i></span></span><span class="trend-amounts"><b>'+fmt(a.income)+'</b><b>'+fmt(a.normal)+'</b></span><span class="trend-result '+(covered(a)?(a.ordinary>=0?'positive':'negative'):'')+'">'+(covered(a)?sign(a.ordinary):'—')+'<small>Resultado habitual</small></span></button>').join('');
+ const events=months.filter(a=>a.unique||a.extra).reverse();
+ root.innerHTML='<div class="trend-head"><div><p class="eyebrow">EVOLUCIÓN / FLUJO HABITUAL</p><h3>¿Te alcanza lo que recibes?</h3><p class="hint">Ingresos habituales y gasto normal neto, sin operaciones extraordinarias.</p></div><div class="trend-range" role="group" aria-label="Historial visible">'+[['6','6 meses'],['12','12 meses'],['all','Todo']].map(([k,n])=>'<button type="button" data-trend-range="'+k+'" aria-pressed="'+(k===trendRange)+'">'+n+'</button>').join('')+'</div></div><div class="trend-summary"><div><small>Resultado habitual mensual medio</small><strong class="'+(average===null?'':average>=0?'positive':'negative')+'">'+(average===null?'—':sign(average))+'</strong><p class="hint">'+reference.length+' meses con cartola e ingresos, excluye mes en curso; cobertura no certificada.</p></div><div class="trend-balance"><small>Meses con excedente habitual</small><strong>'+reference.filter(a=>a.ordinary>0).length+' / '+reference.length+'</strong><p class="hint">Sobre meses de referencia.</p></div></div><div class="trend-legend"><span><i class="trend-income"></i>Ingreso habitual</span><span><i class="trend-spend"></i>Gasto normal neto</span></div><div class="trend-rows">'+(rows||'<p class="empty">No hay movimientos registrados.</p>')+'</div><p class="hint trend-foot">Escala común para ambos importes. Selecciona un mes para actualizar el resumen y las categorías. Un gasto neto negativo por reembolsos conserva su valor en texto.</p><details class="trend-events"><summary>Operaciones extraordinarias e ingresos únicos <span>'+events.length+' meses</span></summary><p class="hint">Separados para que no distorsionen la comparación habitual. Siguen incluidos en el resultado neto total.</p>'+ (events.map(a=>'<div class="trend-event"><b>'+esc(monthLabel(a.key))+'</b><span>Ingresos únicos <strong>'+fmt(a.unique)+'</strong></span><span>Egresos extraordinarios <strong>'+fmt(a.extra)+'</strong></span></div>').join('')||'<p class="hint">Sin operaciones extraordinarias registradas en este rango.</p>')+'</details>';
+ root.querySelectorAll('[data-trend-range]').forEach(b=>b.addEventListener('click',()=>{trendRange=b.dataset.trendRange;renderTrend(root,movs,h,{fmt,esc,nombreMes,selected,onMonth,nowMonth});root.querySelector('[data-trend-range="'+trendRange+'"]')?.focus()}));
+ root.querySelectorAll('[data-trend-month]').forEach(b=>b.addEventListener('click',()=>onMonth(b.dataset.trendMonth)));
+}

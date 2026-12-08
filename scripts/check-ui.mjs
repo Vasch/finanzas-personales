@@ -43,3 +43,14 @@ console.log('OK: composición mensual y participación por comercio');
 const {categoryFor,groupExpenses}=await import('data:text/javascript;base64,'+Buffer.from(read('taxonomy.js')).toString('base64'));
 const hierarchical=[{categoria:'Green',tipo:'Prescindible',cargo:100},{categoria:'Videojuegos',tipo:'Prescindible',cargo:50},{categoria:'Mercadería',tipo:'Necesario',cargo:200},{categoria:'Pago Tarjeta de Crédito',tipo:'Excluir',cargo:999},{categoria:'Nueva',tipo:'Necesario',cargo:10}];
 const g=groupExpenses(hierarchical,h.esGasto);assert.equal(g.total,360);assert.equal(g.items.find(x=>x.id==='leisure').total,150);assert.equal(categoryFor(hierarchical[0]).id,'leisure');assert.equal(categoryFor(hierarchical[4]).id,'other');assert.ok(html.includes('id="f-group"'));assert.ok(app.includes('renderHierarchy('));console.log('OK: jerarquía, Green, exclusiones y categorías desconocidas');
+
+const {typeMix}=await import('data:text/javascript;base64,'+Buffer.from(read('taxonomy.js')).toString('base64'));
+assert.deepEqual(typeMix([{cargo:100,tipo:'Necesario'},{cargo:200,tipo:'Prescindible'},{cargo:50,tipo:'Sin clasificar'}]),{necessary:100,discretionary:200,other:50,total:350});
+assert.equal(g.items.find(x=>x.id==='leisure').discretionary,150);
+const {trendSnapshot}=await import('data:text/javascript;base64,'+Buffer.from(read('overview.js')).toString('base64'));
+const ts=trendSnapshot(fixture,h,'2026-11',6);
+assert.equal(ts.reference.length,0);assert.equal(ts.average,null);
+const ts2=trendSnapshot(fixture,h,'2026-12',6);
+assert.equal(ts2.reference.length,1);assert.equal(ts2.average,650);
+assert.ok(html.includes('id="trend-insights"'));assert.ok(app.includes('renderTrend('));assert.ok(mod.includes('mixMarkup(typeMix(s.rows),fmt)'));
+console.log('OK: tipos por categoría y flujo habitual sin mes en curso');
