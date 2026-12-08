@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Identidad Graphite / Radar 4
+
+- Se recupera el radar analítico que había quedado fuera al actualizar la importación; se aísla en `radar.js` con una integración mínima en `app.js`. Se preservan las modificaciones recientes de conciliación y sincronización.
+- Acento azul eléctrico, superficies grafito, verde solo semántico, icono geométrico adaptativo, manifest y favicon actualizados. Guía y próximos análisis en `docs/identidad-y-roadmap.md`.
+- Sin modificaciones de datos, Gmail ni esquema; Cloudflare sigue pendiente. Verificación estática y cálculo con datos ficticios; prueba de navegador autenticada pendiente.
+
 ## 2026-12-08 (2) — Ingresos y Mercado Pago
 
 **Problema:** no entraban los ingresos. El sueldo de Optium lo avisa BCI (banco de origen), no el Banco de Chile; igual con transferencias de personas desde Scotiabank, Falabella, BICE, etc. Tampoco entraban los gastos pagados con saldo de Mercado Pago.
