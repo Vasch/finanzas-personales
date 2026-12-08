@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Homologación adicional de comercio
+
+- Registradas y verificadas nuevas variantes en `comercios_homologados` a solicitud del propietario. Nombres y detalles de compras permanecen en Supabase y documentación privada. Sin cambios de código, esquema, transacciones ni categorías.
+
+
 ## 2026-12-08 — Reparación de regresión y control de versiones UI
 
 - Restaurados los adaptadores de homologación y montaje del explorador que desaparecieron en cambios posteriores de datos. No se reemplaza la lógica de importación ni se alteran registros.
