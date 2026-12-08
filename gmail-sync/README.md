@@ -18,11 +18,11 @@ Los nombres imitan los de la cartola, así tu diccionario actual los clasifica s
 
 ## Instalación (una vez, ~5 minutos)
 
-1. Entra a [script.google.com](https://script.google.com) con marcosvasch@gmail.com → **Nuevo proyecto**. Ponle de nombre "Finanzas sync".
+1. Entra a [script.google.com](https://script.google.com) con la cuenta de Google autorizada → **Nuevo proyecto**. Ponle de nombre "Finanzas sync".
 2. Borra el contenido de `Código.gs` y pega el contenido de `Code.gs`. Guarda.
 3. En Supabase → Project Settings → **API Keys** → copia la **secret key** (`sb_secret_...`).
 4. En Apps Script → ⚙ Configuración del proyecto → **Propiedades del script** → agrega `SUPABASE_SECRET_KEY` con esa clave.
 5. Vuelve al editor, elige la función **`probar`** y ejecútala. Google te pedirá permisos (Gmail y conexiones externas): acéptalos. En el registro verás cómo se lee cada correo; no guarda nada.
-6. Elige la función **`instalar`** y ejecútala. Crea el disparador cada 30 min y hace la primera carga (correos desde el 21/04/2026).
+6. Elige la función **`instalar`** y ejecútala. Crea el disparador cada 30 min y hace la primera carga.
 
 La secret key da acceso total a la base de datos: queda solo en las propiedades del script de tu cuenta, nunca en el código ni en GitHub.
