@@ -15,10 +15,7 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.log('SW error:', e)))
     }
   </script>
-  <link rel="stylesheet" id="styles-link">
-  <script>
-    document.getElementById('styles-link').href = 'styles.css?v=' + Date.now()
-  </script>
+  <link rel="stylesheet" id="styles-link" href="styles.css?v=radar-3">
 </head>
 <body>
   
@@ -52,9 +49,11 @@
     <div id="global-error" class="status-msg err" style="display:none;margin-bottom:1rem"></div>
     <section id="tab-inicio" class="tab active">
       <div class="dashboard-heading">
-        <div><p class="eyebrow">MI ESPACIO FINANCIERO</p><h2 class="page-title">Tu panorama financiero</h2><p class="page-description">Revisa tus flujos, hábitos de gasto y evolución en un solo lugar.</p></div>
+        <div><p class="eyebrow">FINANZAS / INTELIGENCIA PERSONAL</p><h2 class="page-title">Centro de control</h2><p class="page-description">Flujos, patrones, desviaciones y escenarios en una sola vista.</p></div>
         <div class="period-control"><label for="f-mes-inicio">Período de análisis</label><select id="f-mes-inicio"><option value="">Todos los meses</option></select></div>
       </div>
+      <div id="radar-financiero" aria-live="polite"></div>
+      <details class="legacy-detail"><summary>Explorar detalle histórico, movimientos y gráficos</summary>
       <div class="metrics" id="metrics-inicio"></div>
       <div class="dashboard-grid">
         <div class="chart-primary"><div class="card dashboard-card">
@@ -91,13 +90,14 @@
         <p class="hint">Traspasos entre tus cuentas propias, no cuentan como gasto ni ingreso real</p>
         <div class="chart-wrap"><canvas id="chart-interno"></canvas></div>
       </div></div>
-        <div class="upload-panel"><div class="card dashboard-card">
+      </div>
+      </details>
+      <div class="radar-import"><div class="upload-panel"><div class="card dashboard-card">
         <h2>Importar cartola bancaria</h2>
         <p class="hint">Las compras, giros y transferencias llegan solos desde Gmail. Sube la cartola mensual (PDF de cuenta corriente o XLS de Banco de Chile) para sumar sueldos, cargos automáticos y comisiones; lo que ya llegó por correo no se duplica.</p>
         <input type="file" id="file-input" accept=".pdf,.xls,.xlsx,.csv" />
         <div id="upload-status"></div>
-      </div></div>
-      </div>
+      </div></div></div>
     </section>
 
     <section id="tab-movimientos" class="tab">
@@ -151,12 +151,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'</script>
   <script>Chart.register(ChartDataLabels); Chart.defaults.plugins.datalabels.display = false;</script>
-  <script type="module">
-    const v = Date.now()
-    const script = document.createElement('script')
-    script.type = 'module'
-    script.src = 'app.js?v=' + v
-    document.body.appendChild(script)
-  </script>
+  <script type="module" src="app.js?v=radar-3"></script>
 </body>
 </html>

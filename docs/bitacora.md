@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Radar financiero 3 / ChatGPT
+
+- Nuevo centro de control con flujo registrado, cobertura de clasificación, pronóstico por mediana del gasto restante, curva acumulada comparable por día, mapa de calor, distribución, desviaciones y simulador de ahorro.
+- Se mantiene la importación y los gráficos históricos accesibles; período inicial: último mes disponible. La proyección requiere tres meses con registros y se identifica como estimación; no certifica cobertura de cartolas. Se deshabilita la tasa patrimonial errónea hasta contar con activos y pasivos.
+- Pruebas unitarias de cálculo con datos ficticios y validación de contratos DOM; pendiente validación visual autenticada. Sin cambios a datos, esquema, Gmail ni hosting. Cloudflare permanece pendiente.
+
 ## 2026-12-08 — Publicación de interfaz 2.0
 
 - Interfaz responsive, navegación lateral, tema oscuro petróleo/menta, jerarquía del resumen y formularios renovados.
