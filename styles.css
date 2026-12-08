@@ -317,3 +317,12 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .metric-value.pos { color: var(--success); }
 .metric-value.warn { color: var(--warning); }
 .metric-value.bad { color: var(--danger); }
+
+.header-top { display: flex; justify-content: space-between; align-items: center; }
+.header-top h1 { margin-bottom: 12px; }
+.insight { padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg-elev); border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+.insight.warn { border-left-color: var(--warning); }
+.insight.bad { border-left-color: var(--danger); }
+.insight .btn-small { margin-left: 6px; }
+.barra { height: 4px; background: var(--bg-elev); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.barra > div { height: 100%; }

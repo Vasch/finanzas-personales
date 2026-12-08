@@ -31,13 +31,14 @@
       <input type="password" id="login-password" style="width:100%; padding:8px 12px; background:#2e2942; border:1px solid #3d3754; border-radius:8px; color:#e8e4f0; font-size:14px; margin-bottom:1rem;" />
       <button id="login-btn" style="width:100%; padding:10px; background:#a78bfa; color:#1a1625; border:none; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer;">Iniciar sesión</button>
       <div id="login-error" style="color:#f87171; font-size:12px; margin-top:10px; text-align:center;"></div>
+      <button id="forgot-btn" type="button" style="width:100%; margin-top:10px; background:none; border:none; color:#a69fbf; font-size:12px; cursor:pointer; text-decoration:underline;">Olvidé mi contraseña</button>
     </div>
   </div>
 
   <div id="app-content" style="display:none;">
   
   <header>
-    <h1>Finanzas Personales</h1>
+    <div class="header-top"><h1>Finanzas Personales</h1><button id="logout-btn" class="btn-small">Cerrar sesión</button></div>
     <nav id="nav">
       <button class="nav-btn active" data-tab="inicio">Inicio</button>
       <button class="nav-btn" data-tab="movimientos">Movimientos</button>
@@ -47,11 +48,17 @@
   </header>
 
   <main>
+    <div id="global-error" class="status-msg err" style="display:none;margin-bottom:1rem"></div>
     <section id="tab-inicio" class="tab active">
       <div class="card">
+        <h2>Resumen</h2>
+        <div id="insights"></div>
+      </div>
+
+      <div class="card">
         <h2>Subir cartola</h2>
-        <p class="hint">Formato: XLS de Banco de Chile (débito o TC)</p>
-        <input type="file" id="file-input" accept=".xls,.xlsx,.csv" />
+        <p class="hint">Las compras, giros y transferencias llegan solos desde Gmail. Sube la cartola mensual (PDF de cuenta corriente o XLS de Banco de Chile) para sumar sueldos, cargos automáticos y comisiones; lo que ya llegó por correo no se duplica.</p>
+        <input type="file" id="file-input" accept=".pdf,.xls,.xlsx,.csv" />
         <div id="upload-status"></div>
       </div>
 
@@ -65,7 +72,7 @@
       <div class="metrics" id="metrics-inicio"></div>
 
       <div class="card">
-        <h2>Ingresos vs Egresos mensual</h2>
+        <h2>Ingresos vs gastos por mes</h2>
         <div class="chart-wrap"><canvas id="chart-mensual"></canvas></div>
       </div>
 
@@ -104,7 +111,7 @@
 
     <section id="tab-movimientos" class="tab">
       <div class="card">
-        <h2>Movimientos</h2>
+        <h2>Movimientos <span id="movs-count" class="hint" style="font-weight:400"></span></h2>
         <div class="filters">
           <select id="f-mes"><option value="">Todos los meses</option></select>
           <select id="f-cat"><option value="">Todas las categorías</option></select>
@@ -113,6 +120,8 @@
             <option value="Necesario">Necesario</option>
             <option value="Prescindible">Prescindible</option>
             <option value="Ingreso">Ingreso</option>
+            <option value="Movimiento interno">Movimiento interno</option>
+            <option value="Excluir">Excluir</option>
             <option value="Sin clasificar">Sin clasificar</option>
           </select>
           <input type="search" id="f-texto" placeholder="Buscar descripción..." />
@@ -145,6 +154,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'</script>
   <script>Chart.register(ChartDataLabels); Chart.defaults.plugins.datalabels.display = false;</script>
   <script type="module">
     const v = Date.now()
