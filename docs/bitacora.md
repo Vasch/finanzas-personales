@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Homologación de comercio confirmado
+
+- Clasificación de movimientos y homologación de variantes confirmadas por el propietario. Se verificó el resultado y se limitaron las reglas automáticas a descripciones más específicas para evitar coincidencias ambiguas. Sin cambios de código, esquema ni importes.
+
+
 ## 2026-12-08 — Clasificación de formación personal
 
 - Se creó la categoría Educación mediante la clasificación de operaciones de un centro de formación confirmado por el propietario, con alias y regla de diccionario verificados. Se eligió tipo Necesario. Sin cambios de código, esquema ni importes; detalles en Notion privado.
