@@ -2,11 +2,10 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
-## 2026-12-08 — Explorador de categorías (ChatGPT)
+## 2026-12-08 (6) — Clasificación de comercios frecuentes
 
-- Egresos por categoría permite seleccionar una barra o usar un selector accesible para abrir un detalle de solo lectura con evolución histórica, total, operaciones, promedio, proporción de egresos y lista paginada. Selección de meses en el gráfico y rangos 12/24/todo.
-- Nuevo módulo `category-explorer.js`, integración mínima en `renderChartCategoria`. Conservar import y llamada de montaje al modificar la carga de datos. No se modifica la clasificación, el esquema ni Gmail.
-
+Reglas nuevas en el diccionario, aplicadas a 275 movimientos: `RED MOVILIDAD` → Movilidad · `BARBARROJA` → Green · `COLLECTOR CENTER` → TCG / Juegos de Mesa · `SB 642`, `SB 725`, `SB 460` (Salcobrand) → Salud · `GOOGLE YOUTUBE` → Suscripciones · `TRASPASO A:GUBITZA` (mamá: compras con su tarjeta o promociones) → Gastos Compartidos · `TRASPASO A:ESTEBAN CASTRO` (compañero de trabajo que le compra comida) → Comer Afuera.
+Por identificar: PAGO:SOCIEDAD COMERCIA, MERCADOPAGO*CONVENIENCEDE, AV. SEMINARIO, EL BOSQUE / EBRO, PAGO:MERCADOPAGO*LATIN. Quedan 1.036 sin clasificar.
 
 ## 2026-12-08 (5) — Giros como efectivo
 
