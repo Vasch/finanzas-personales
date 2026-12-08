@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Homologación de restaurantes confirmados
+
+- Se consolidaron dos comercios confirmados por el propietario en Comer Afuera / Prescindible. Se verificaron las operaciones históricas y se guardaron alias y reglas para las variantes conocidas. Sin cambios de código, esquema ni importes; detalles privados en Notion.
+
+
 ## 2026-12-08 — Homologación de comercio confirmado
 
 - Clasificación de movimientos y homologación de variantes confirmadas por el propietario. Se verificó el resultado y se limitaron las reglas automáticas a descripciones más específicas para evitar coincidencias ambiguas. Sin cambios de código, esquema ni importes.
