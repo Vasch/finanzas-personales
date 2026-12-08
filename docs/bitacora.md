@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Revisión y restauración de interfaz
+
+- Recuperada la estructura Graphite Blue y la conexión al radar eliminadas por una actualización de sincronización. Conservadas las modificaciones recientes de Mercado Pago y deduplicación; traspasos propios separados del resultado.
+- Validación de sintaxis JS e identificadores DOM; contrato de coordinación añadido a AGENTS.md. Pendiente prueba visual autenticada.
+
+
 ## 2026-12-08 (3) — Mercado Pago como cuenta de ahorro
 
 Marcos transfiere parte del sueldo a Mercado Pago (le da rentabilidad) y luego lo devuelve al banco. Se corrigió: (a) el "Aviso de transferencia de fondos" del Banco de Chile cuyo destino es Mercado Pago ya no se registra como abono al banco sino con fuente `Mercado Pago`; (b) las transferencias de Mercado Pago a su propia cuenta se registran como `Movimiento interno` (antes se ignoraban); (c) la tasa de patrimonio y el gráfico de movimientos internos usan solo el lado del banco (neto enviado − retirado). Pendiente: los intereses de Mercado Pago no llegan por correo.

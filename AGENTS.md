@@ -11,8 +11,8 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 - App publicada: https://vasch.github.io/finanzas-personales/ (GitHub Pages, rama `main`, sin build).
 - Repo: https://github.com/Vasch/finanzas-personales (público: **nunca** subir claves, contraseñas ni la clave del PDF).
 - Base de datos y login: Supabase, proyecto `finanzas-personales` (ref `wdwlacdxlvrlthognfzn`), org Vasch, plan gratis.
-- Usuario de la app: marcosvasch@gmail.com (user_id `cf94db6b-5c37-4943-936b-331e788200c9`).
-- Script de Gmail: proyecto Apps Script "Finanzas sync" en la cuenta marcosvasch@gmail.com.
+- Identidad del propietario: consultar documentación privada autorizada.
+- Script de Gmail: proyecto Apps Script "Finanzas sync" en la cuenta autorizada.
 
 ## Archivos
 
@@ -35,6 +35,12 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 - `movimientos_duplicados_respaldo`: 26 duplicados borrados el 08/12/2026 (respaldo, se puede eliminar más adelante).
 
 `tipo` ∈ `Necesario`, `Prescindible`, `Ingreso`, `Movimiento interno` (traspasos entre cuentas propias, ej. Mercado Pago), `Excluir` (pagos de tarjeta: el gasto ya se cuenta en cada compra), `Sin clasificar`.
+
+## Coordinación obligatoria entre agentes
+
+- Antes de editar, leer el último `main`, conservar cambios de otros agentes y aplicar parches pequeños. No sustituir `app.js` ni `index.html` por copias antiguas.
+- Contrato UI: `radar.js`, su import y llamada `renderRadar` en `app.js`, `id="radar-financiero"` en `index.html`, CSS Graphite Blue e iconos del manifiesto. Preservarlos al modificar importadores y reglas.
+- Revisar el diff antes de publicar. No forzar cambios si `main` avanzó. Separar responsabilidades de datos (Claude) y presentación (ChatGPT).
 
 ## Reglas que no hay que romper
 
