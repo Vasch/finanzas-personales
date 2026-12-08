@@ -2,11 +2,9 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
-## 2026-12-08 — Revisión y restauración de interfaz
+## 2026-12-08 (4) — Finiquito Colbún
 
-- Recuperada la estructura Graphite Blue y la conexión al radar eliminadas por una actualización de sincronización. Conservadas las modificaciones recientes de Mercado Pago y deduplicación; traspasos propios separados del resultado.
-- Validación de sintaxis JS e identificadores DOM; contrato de coordinación añadido a AGENTS.md. Pendiente prueba visual autenticada.
-
+El pago del 11/02/2026 por $18.778.527 (finiquito de Colbún antes de pasar a Optium) estaba como "Sueldo: Colbun". Se reclasificó como `Finiquito: Colbun`. La app muestra los finiquitos e indemnizaciones como "Ingresos únicos": cuentan en el neto pero no en la tasa de ahorro, y en el gráfico mensual van en otro color.
 
 ## 2026-12-08 (3) — Mercado Pago como cuenta de ahorro
 
