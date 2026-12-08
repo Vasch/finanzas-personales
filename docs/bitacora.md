@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Homologación de suscripciones
+
+- Se clasificaron cuatro servicios de suscripción confirmados por el propietario, con alias y reglas específicas de sus variantes bancarias. Verificación SQL aprobada. Sin cambios de código, esquema o importes.
+
+
 ## 2026-12-08 — Nombre de categoría de regalos
 
 - Se renombró la categoría principal a Regalos y celebraciones por preferencia del propietario. Se conserva el identificador, las clasificaciones históricas y los importes. Sin cambios de base de datos.
