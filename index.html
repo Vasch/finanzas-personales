@@ -4,30 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Finanzas personales</title>
-  <link rel="manifest" href="manifest.json?v=4">
-  <meta name="theme-color" content="#0b1020">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#a78bfa">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finanzas">
-  <link rel="apple-touch-icon" href="icon-blue-192.png">
-  <link rel="icon" type="image/png" href="icon-blue-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.log('SW error:', e)))
     }
   </script>
-  <link rel="stylesheet" id="styles-link" href="styles.css?v=identity-4">
+  <link rel="stylesheet" id="styles-link">
+  <script>
+    document.getElementById('styles-link').href = 'styles.css?v=' + Date.now()
+  </script>
 </head>
 <body>
   
-  <div id="login-screen" style="display:flex">
-    <div class="login-card">
-      <span class="brand-mark login-mark" aria-hidden="true"><img src="icon-blue-192.png" alt="" width="42" height="42"></span><p class="eyebrow">TU ESPACIO PERSONAL</p><h1>Finanzas Personales</h1><p class="page-description">Accede a tu información financiera.</p>
-      <label for="login-email">Correo electrónico</label>
-      <input type="email" id="login-email" />
-      <label for="login-password">Contraseña</label>
-      <input type="password" id="login-password" />
-      <button id="login-btn">Iniciar sesión</button>
+  <div id="login-screen" style="display:none; position:fixed; inset:0; background:#1a1625; z-index:200; display:flex; align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:#241f35; border:1px solid #3d3754; border-radius:12px; padding:2rem; max-width:360px; width:100%;">
+      <h1 style="color:#a78bfa; margin-bottom:1.5rem; font-size:22px; text-align:center;">Finanzas Personales</h1>
+      <label style="display:block; font-size:12px; color:#a69fbf; margin-bottom:4px;">Email</label>
+      <input type="email" id="login-email" style="width:100%; padding:8px 12px; background:#2e2942; border:1px solid #3d3754; border-radius:8px; color:#e8e4f0; font-size:14px; margin-bottom:1rem;" />
+      <label style="display:block; font-size:12px; color:#a69fbf; margin-bottom:4px;">Contraseña</label>
+      <input type="password" id="login-password" style="width:100%; padding:8px 12px; background:#2e2942; border:1px solid #3d3754; border-radius:8px; color:#e8e4f0; font-size:14px; margin-bottom:1rem;" />
+      <button id="login-btn" style="width:100%; padding:10px; background:#a78bfa; color:#1a1625; border:none; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer;">Iniciar sesión</button>
       <div id="login-error" style="color:#f87171; font-size:12px; margin-top:10px; text-align:center;"></div>
       <button id="forgot-btn" type="button" style="width:100%; margin-top:10px; background:none; border:none; color:#a69fbf; font-size:12px; cursor:pointer; text-decoration:underline;">Olvidé mi contraseña</button>
     </div>
@@ -36,73 +38,78 @@
   <div id="app-content" style="display:none;">
   
   <header>
-    <div class="header-top"><div class="brand"><span class="brand-mark" aria-hidden="true"><img src="icon-blue-192.png" alt="" width="42" height="42"></span><div><h1>Finanzas</h1><span class="brand-subtitle">Espacio personal</span></div></div></div>
+    <div class="header-top"><h1>Finanzas Personales</h1><button id="logout-btn" class="btn-small">Cerrar sesión</button></div>
     <nav id="nav">
-      <button class="nav-btn active" data-tab="inicio"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Resumen</span></button>
-      <button class="nav-btn" data-tab="movimientos"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h14m-4-4 4 4-4 4M17 17H3m4-4-4 4 4 4"/></svg><span>Movimientos</span></button>
-      <button class="nav-btn" data-tab="diccionario"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14M8 7h8m-8 4h6"/></svg><span>Diccionario</span></button>
-      <button class="nav-btn" data-tab="presupuestos"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-5 5h2"/></svg><span>Presupuestos</span></button>
+      <button class="nav-btn active" data-tab="inicio">Inicio</button>
+      <button class="nav-btn" data-tab="movimientos">Movimientos</button>
+      <button class="nav-btn" data-tab="diccionario">Diccionario</button>
+      <button class="nav-btn" data-tab="presupuestos">Presupuestos</button>
     </nav>
-    <div class="sidebar-footer"><span class="workspace-label">GESTIÓN PERSONAL · CLP</span><button id="logout-btn" class="btn-small"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Cerrar sesión</span></button></div>
   </header>
 
   <main>
     <div id="global-error" class="status-msg err" style="display:none;margin-bottom:1rem"></div>
     <section id="tab-inicio" class="tab active">
-      <div class="dashboard-heading">
-        <div><p class="eyebrow">FINANZAS / INTELIGENCIA PERSONAL</p><h2 class="page-title">Centro de control</h2><p class="page-description">Flujos, patrones, desviaciones y escenarios en una sola vista.</p></div>
-        <div class="period-control"><label for="f-mes-inicio">Período de análisis</label><select id="f-mes-inicio"><option value="">Todos los meses</option></select></div>
-      </div>
-      <div id="radar-financiero" aria-live="polite"></div>
-      <details class="legacy-detail"><summary>Explorar detalle histórico, movimientos y gráficos</summary>
-      <div class="metrics" id="metrics-inicio"></div>
-      <div class="dashboard-grid">
-        <div class="chart-primary"><div class="card dashboard-card">
-        <h2>Ingresos vs gastos por mes</h2>
-        <div class="chart-wrap"><canvas id="chart-mensual"></canvas></div>
-      </div></div>
-        <div class="insights-panel"><div class="card dashboard-card">
-        <h2>Claves de tu período</h2>
+      <div class="card">
+        <h2>Resumen</h2>
         <div id="insights"></div>
-      </div></div>
-        <div class="category-panel"><div class="card dashboard-card">
-        <h2>Egresos por categoría</h2>
-        <div class="chart-wrap"><canvas id="chart-cat"></canvas></div>
-      </div></div>
-        <div class="distribution-panel"><div class="card dashboard-card">
-        <h2>Distribución del gasto</h2>
-        <p class="hint">Egresos por tipo (necesario, prescindible, sin clasificar)</p>
-        <div class="chart-wrap" style="height:260px"><canvas id="chart-tipo"></canvas></div>
-      </div></div>
-        <div><div class="card dashboard-card">
-        <h2>Top 10 egresos</h2>
-        <div id="top-egresos"></div>
-      </div></div>
-        <div><div class="card dashboard-card">
-        <h2>Top 10 ingresos</h2>
-        <div id="top-ingresos"></div>
-      </div></div>
-        <div><div class="card dashboard-card">
-        <h2>Ingresos por fuente</h2>
-        <div class="chart-wrap"><canvas id="chart-ing"></canvas></div>
-      </div></div>
-        <div><div class="card dashboard-card">
-        <h2>Movimientos internos</h2>
-        <p class="hint">Traspasos entre tus cuentas propias, no cuentan como gasto ni ingreso real</p>
-        <div class="chart-wrap"><canvas id="chart-interno"></canvas></div>
-      </div></div>
       </div>
-      </details>
-      <div class="radar-import"><div class="upload-panel"><div class="card dashboard-card">
-        <h2>Importar cartola bancaria</h2>
+
+      <div class="card">
+        <h2>Subir cartola</h2>
         <p class="hint">Las compras, giros y transferencias llegan solos desde Gmail. Sube la cartola mensual (PDF de cuenta corriente o XLS de Banco de Chile) para sumar sueldos, cargos automáticos y comisiones; lo que ya llegó por correo no se duplica.</p>
         <input type="file" id="file-input" accept=".pdf,.xls,.xlsx,.csv" />
         <div id="upload-status"></div>
-      </div></div></div>
+      </div>
+
+      <div class="card">
+        <h2>Período</h2>
+        <div class="filters">
+          <select id="f-mes-inicio"><option value="">Todos los meses</option></select>
+        </div>
+      </div>
+
+      <div class="metrics" id="metrics-inicio"></div>
+
+      <div class="card">
+        <h2>Ingresos vs gastos por mes</h2>
+        <div class="chart-wrap"><canvas id="chart-mensual"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>Egresos por categoría</h2>
+        <div class="chart-wrap"><canvas id="chart-cat"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>Distribución del gasto</h2>
+        <p class="hint">Egresos por tipo (necesario, prescindible, sin clasificar)</p>
+        <div class="chart-wrap" style="height:260px"><canvas id="chart-tipo"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>Top 10 egresos</h2>
+        <div id="top-egresos"></div>
+      </div>
+
+      <div class="card">
+        <h2>Top 10 ingresos</h2>
+        <div id="top-ingresos"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ingresos por fuente</h2>
+        <div class="chart-wrap"><canvas id="chart-ing"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>Movimientos internos</h2>
+        <p class="hint">Traspasos entre tus cuentas propias vistos desde el banco: negativo = enviaste a ahorro (ej. Mercado Pago), positivo = lo retiraste. No cuentan como gasto ni ingreso.</p>
+        <div class="chart-wrap"><canvas id="chart-interno"></canvas></div>
+      </div>
     </section>
 
     <section id="tab-movimientos" class="tab">
-      <div class="dashboard-heading"><div><p class="eyebrow">GESTIÓN FINANCIERA</p><h2 class="page-title">Movimientos</h2><p class="page-description">Consulta y clasifica tus operaciones.</p></div></div>
       <div class="card">
         <h2>Movimientos <span id="movs-count" class="hint" style="font-weight:400"></span></h2>
         <div class="filters">
@@ -124,7 +131,6 @@
     </section>
 
     <section id="tab-diccionario" class="tab">
-      <div class="dashboard-heading"><div><p class="eyebrow">GESTIÓN FINANCIERA</p><h2 class="page-title">Reglas de clasificación</h2><p class="page-description">Organiza las reglas que identifican tus movimientos.</p></div></div>
       <div class="card">
         <h2>Diccionario</h2>
         <button class="btn-primary" id="btn-add-dic">+ Agregar concepto</button>
@@ -133,7 +139,6 @@
     </section>
 
     <section id="tab-presupuestos" class="tab">
-      <div class="dashboard-heading"><div><p class="eyebrow">GESTIÓN FINANCIERA</p><h2 class="page-title">Presupuestos</h2><p class="page-description">Controla tus límites de gasto mensuales.</p></div></div>
       <div class="card">
         <h2>Presupuestos mensuales</h2>
         <button class="btn-primary" id="btn-add-pres">+ Agregar presupuesto</button>
@@ -152,6 +157,12 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'</script>
   <script>Chart.register(ChartDataLabels); Chart.defaults.plugins.datalabels.display = false;</script>
-  <script type="module" src="app.js?v=identity-4"></script>
+  <script type="module">
+    const v = Date.now()
+    const script = document.createElement('script')
+    script.type = 'module'
+    script.src = 'app.js?v=' + v
+    document.body.appendChild(script)
+  </script>
 </body>
 </html>
