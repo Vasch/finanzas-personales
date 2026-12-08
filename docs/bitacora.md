@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Portal jerárquico de categorías
+
+- Categorías principales con iconos vectoriales, colores, montos, participación y navegación hacia subcategorías y comercios. Filtros dependientes en movimientos. Se conserva la categoría histórica como subcategoría y no se migra ni modifica la base; clasificación, presupuestos e importadores mantienen sus contratos. Categorías desconocidas en Otros / por revisar. Pruebas de conservación de totales y exclusiones. Validación visual autenticada pendiente.
+
+
 ## 2026-12-08 — Clasificación puntual de vestuario
 
 - Se homologaron dos variantes de un comercio de artículos deportivos y se clasificó exclusivamente la compra confirmada por el propietario. Sin regla general nueva de clasificación, dado que vende distintos tipos de productos. Verificación SQL aprobada; sin cambios de código, esquema o montos.

@@ -202,4 +202,5 @@ export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, ge
  chart.options.onClick=(event,elements)=>{if(elements.length)open(categories[elements[0].index])}
  chart.options.onHover=(event,elements)=>{canvas.style.cursor=elements.length?'pointer':'default'}
  chart.update('none')
+ return {open}
 }

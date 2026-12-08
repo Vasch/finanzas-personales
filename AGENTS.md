@@ -38,6 +38,8 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 
 ## Contrato de interfaz (obligatorio)
 
+- Jerarquía: `taxonomy.js` define categorías principales derivadas de la categoría existente (subcategoría). No renombrar los valores de DB ni modificar importadores/presupuestos por esta jerarquía; nuevos valores no reconocidos van a Otros / por revisar. Conservar `groupExpenses`, `renderHierarchy`, filtro `f-group` y `mountCategoryExplorer` que devuelve `{open}` para abrir la subcategoría desde el mapa. Green pertenece a Ocio y Entretenimiento.
+
 - Studio: `overview.js` y `overview.css` son módulos de presentación. Mantener import y llamada renderOverview desde renderInicio, IDs de gráficos y explorador. No reintroducir tasa patrimonial sin activos/pasivos. Trabajar desde main actualizado y en ramas separadas; ChatGPT UI, Claude datos/importación. Revisar diff antes de integrar. No sobrescribir archivos con copias antiguas.
 
 - Antes de cada cambio, actualizar la copia local con el último `main`; aplicar parches pequeños, nunca reemplazar `app.js` completo con una versión anterior.

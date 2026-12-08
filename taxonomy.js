@@ -1,0 +1,42 @@
+// Presentation hierarchy. Existing DB category is the leaf; no destructive migration.
+const defs=[
+['home','Hogar y vivienda','#8eabfa','M3 10 12 3 21 10V21H15V14H9V21H3Z',['Arriendo','Crédito Hipotecario','Crédito Hipotecario (PIE)','Crédito Hipotecario: Corredora de Propiedades','Crédito Hipotecario: Gastos Administrativos','Gastos Comunes','Servicios Básicos','Hogar']],
+['food','Alimentación','#e7b678','M4 10H20L18 21H6ZM8 10 12 3 16 10M9 14V17M15 14V17',['Mercadería','Comer Afuera','Comida Delivery','Panadería / Snacks']],
+['health','Salud y bienestar','#75cdb7','M12 21 3 12C-1 6 7 0 12 7 17 0 25 6 21 12ZM3 12H8L10 8 13 16 16 12H21',['Salud','Medicamentos','Consultas médicas','Exámenes','Terapias','Atención médica']],
+['transport','Transporte','#7fbce9','M5 11 7 5H17L19 11M3 11H21V18H3ZM5 18V21M19 18V21M7 14H8M16 14H17',['Movilidad','Transporte público','Uber / Taxi','Combustible','Peajes / Estacionamiento']],
+['education','Educación y desarrollo','#b4a2ef','M2 9 12 4 22 9 12 14ZM6 11V17Q12 21 18 17V11M22 9V17',['Educación','Cursos','Libros','Certificaciones']],
+['pets','Mascotas','#d9ac80','M5 10A2 3 0 1 0 5 4A2 3 0 1 0 5 10M11 8A2 3 0 1 0 11 2A2 3 0 1 0 11 8M17 10A2 3 0 1 0 17 4A2 3 0 1 0 17 10M4 18Q4 14 12 11Q20 14 20 18Q20 22 12 19Q4 22 4 18Z',['Mascota','Alimento de mascotas','Veterinaria','Accesorios de mascotas']],
+['leisure','Ocio y Entretenimiento','#c9a2ef','M7 7H17Q21 7 22 17Q22 21 17 18L15 15H9L7 18Q2 21 2 17Q3 7 7 7ZM7 10V15M4.5 12.5H9.5M16 11H16.1M19 14H19.1',['Videojuegos','TCG / Juegos de Mesa','Green','Hobby / Ocio','Salida Social','Vacaciones','Streaming','Coleccionismo']],
+['style','Vestuario y cuidado personal','#e9a4bd','M8 3 3 6 1 11 6 14 7 11V21H17V11L18 14 23 11 21 6 16 3Q12 8 8 3Z',['Ropa / Calzado / Moda','Cuidado Personal','Ropa','Calzado','Peluquería']],
+['finance','Finanzas y obligaciones','#91a9c7','M3 6H19V20H3ZM3 6 17 3V6M19 10H22V16H16V10ZM17 13H17.1',['CAE','Fondo Solidario','Seguro','Comisiones bancarias']],
+['digital','Tecnología y productividad','#82d3db','M3 3H21V16H3ZM12 16V21M7 21H17',['Suscripciones','Inteligencia Artificial','Tecnología','Software','Herramientas de trabajo']],
+['other','Otros / por revisar','#a6afbf','M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M9 9Q9 6 12 6Q17 6 15 10L12 13V14M12 17H12.1',['Efectivo','Gastos Compartidos','Compras vía terceros','Sin clasificar']],
+['income','Ingresos','#83d5b0','M12 3V21M5 14 12 21 19 14',[]],
+['internal','Movimientos internos','#9cacc6','M3 7H21L17 3M21 17H3L7 21',[]],
+['excluded','Movimientos excluidos','#9cacc6','M4 4 20 20M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3',[]]
+];
+export const taxonomy=defs.map(([id,name,color,path,leaves])=>({id,name,color,path,leaves}));
+const byId=new Map(taxonomy.map(g=>[g.id,g])),byLeaf=new Map(taxonomy.flatMap(g=>g.leaves.map(k=>[k,g])));
+export const leafOf=m=>String(m?.categoria||'Sin clasificar');
+export function categoryFor(m){
+ if(m?.tipo==='Ingreso')return byId.get('income');
+ if(m?.tipo==='Movimiento interno')return byId.get('internal');
+ if(m?.tipo==='Excluir')return byId.get('excluded');
+ return byLeaf.get(leafOf(m))||byId.get('other');
+}
+export const pathFor=m=>categoryFor(m).name+' / '+leafOf(m);
+export function groupExpenses(rows,esGasto){
+ const groups=new Map();
+ for(const m of rows){if(!esGasto(m))continue;const value=Number(m.cargo)||0;if(value<=0)continue;const cat=categoryFor(m),key=leafOf(m),g=groups.get(cat.id)||{...cat,total:0,count:0,children:new Map()},c=g.children.get(key)||{key,total:0,count:0};c.total+=value;c.count++;g.total+=value;g.count++;g.children.set(key,c);groups.set(cat.id,g)}
+ const items=[...groups.values()].map(g=>({...g,children:[...g.children.values()].sort((a,b)=>b.total-a.total||a.key.localeCompare(b.key,'es-CL'))})).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'es-CL'));
+ return {total:items.reduce((s,g)=>s+g.total,0),items};
+}
+export function iconFor(g){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+g.path+'"/></svg>'}
+export function renderHierarchy(root,data,{fmt,esc,periodLabel,openLeaf,selected,onSelect}){
+ if(!root)return;
+ const {items,total}=data,share=n=>total>0?n/total*100:0,percent=n=>share(n).toLocaleString('es-CL',{maximumFractionDigits:1})+'%';
+ const visible=items.find(g=>g.id===selected);
+ root.innerHTML='<div class="tax-head"><div><p class="eyebrow">CATEGORÍAS / SUBCATEGORÍAS</p><h3>Mapa de gastos</h3><p class="hint">'+esc(periodLabel)+' · egresos brutos registrados</p></div><div class="tax-total"><small>Total registrado</small><strong>'+fmt(total)+'</strong></div></div>'+(items.length?'<div class="tax-stack" aria-label="Participación por categoría">'+items.map(g=>'<button type="button" data-tax="'+g.id+'" style="width:'+share(g.total)+'%;background:'+g.color+'" title="'+esc(g.name+' '+percent(g.total))+'" aria-label="'+esc(g.name+' '+percent(g.total))+'"></button>').join('')+'</div><div class="tax-grid">'+items.map(g=>'<button type="button" data-tax="'+g.id+'" class="tax-card '+(selected===g.id?'active':'')+'" aria-pressed="'+(selected===g.id)+'" style="--tax-color:'+g.color+'"><span class="tax-icon">'+iconFor(g)+'</span><span class="tax-card-text"><b>'+esc(g.name)+'</b><small>'+g.children.length+' subcategorías · '+g.count+' movimientos</small></span><span class="tax-value"><strong>'+fmt(g.total)+'</strong><small>'+percent(g.total)+'</small></span><span class="tax-track"><i style="width:'+share(g.total)+'%"></i></span></button>').join('')+'</div>':'<p class="empty">No hay egresos en este período.</p>')+(visible?'<div class="tax-detail" style="--tax-color:'+visible.color+'"><div class="tax-detail-head"><span class="tax-icon">'+iconFor(visible)+'</span><div><h3>'+esc(visible.name)+'</h3><p class="hint">Elige una subcategoría para explorar comercios y movimientos.</p></div><button type="button" class="btn-small" data-tax="">Ver todas</button></div><div class="tax-sublist">'+visible.children.map((c,i)=>'<button type="button" data-leaf="'+i+'" class="tax-leaf"><span>'+esc(c.key)+'</span><span><strong>'+fmt(c.total)+'</strong><small>'+(c.total/visible.total*100).toLocaleString('es-CL',{maximumFractionDigits:1})+'%</small></span><i style="width:'+c.total/visible.total*100+'%"></i></button>').join('')+'</div></div>':'<p class="tax-help">Selecciona una categoría para ver sus subcategorías y comercios.</p>');
+ root.querySelectorAll('[data-tax]').forEach(b=>b.addEventListener('click',()=>onSelect(b.dataset.tax===selected?'':b.dataset.tax)));
+ root.querySelectorAll('[data-leaf]').forEach(b=>b.addEventListener('click',()=>openLeaf(visible.children[Number(b.dataset.leaf)].key)));
+}

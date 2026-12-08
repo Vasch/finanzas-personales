@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
-import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=6'
+import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=7'
 import { summarize, renderOverview } from './overview.js?v=1'
+import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy } from './taxonomy.js?v=1'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -11,7 +12,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY)
 const UMBRAL_EXTRAORDINARIO = 1000000
 const TIPOS_GASTO_EXCLUIDOS = ['Ingreso', 'Movimiento interno', 'Excluir']
 
-const state = { movs: [], dic: [], pres: [], charts: {}, mesSeleccionado: null, userId: null, pendiente: null }
+const state = { movs: [], dic: [], pres: [], charts: {}, mesSeleccionado: null, categoryFocus: '', userId: null, pendiente: null }
 
 const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n || 0)).toLocaleString('es-CL')
 const fmtK = v => { const a = Math.abs(v), s = v < 0 ? '-' : ''; return s + (a >= 1e6 ? '$' + (a / 1e6).toFixed(1) + 'M' : a >= 1000 ? '$' + (a / 1000).toFixed(0) + 'K' : '$' + a) }
@@ -497,6 +498,7 @@ function renderInsights() {
 
 window.verSinClasificar = () => {
   irATab('movimientos')
+  document.getElementById('f-group').value='';updateLeafOptions('')
   document.getElementById('f-tipo').value = 'Sin clasificar'
   aplicarFiltros()
 }
@@ -525,7 +527,7 @@ function renderInicio() {
   renderSelectorMes()
   const movs=movsFiltradosPorMes()
   const a=summarize(state.movs,state.mesSeleccionado,{esGasto,esExtra,esIngresoNormal,esIngresoExtra,esReembolso,montoIngreso})
-  renderOverview(document.getElementById('radar-financiero'),a,{fmt,esc,nombreMes,onPending:()=>{irATab('movimientos');document.getElementById('f-mes').value=state.mesSeleccionado||'';document.getElementById('f-cat').value='';document.getElementById('f-texto').value='';document.getElementById('f-tipo').value='Sin clasificar';aplicarFiltros()},onImport:()=>document.getElementById('file-input').scrollIntoView({behavior:'smooth',block:'center'})})
+  renderOverview(document.getElementById('radar-financiero'),a,{fmt,esc,nombreMes,onPending:()=>{irATab('movimientos');document.getElementById('f-mes').value=state.mesSeleccionado||'';document.getElementById('f-group').value='';updateLeafOptions('');document.getElementById('f-texto').value='';document.getElementById('f-tipo').value='Sin clasificar';aplicarFiltros()},onImport:()=>document.getElementById('file-input').scrollIntoView({behavior:'smooth',block:'center'})})
   const transfers=movs.filter(m=>m.tipo==='Movimiento interno'&&m.fuente!=='Mercado Pago').reduce((s,m)=>s+(m.cargo||0)-(m.abono||0),0)
   const savings=a.income>0&&!a.partial?((a.income-a.gross+a.refunds)/a.income*100).toFixed(1)+'%':'—'
   document.getElementById('metrics-inicio').innerHTML=[['Transferencias propias netas',fmt(transfers)],['Tasa de ahorro de flujo registrado',savings],['Reembolsos',fmt(a.refunds)],['Ingresos únicos',fmt(a.unique)]].map(([l,v])=>'<div class="metric"><div class="metric-label">'+l+'</div><div class="metric-value neutral">'+v+'</div></div>').join('')
@@ -594,10 +596,12 @@ async function writeMerchantAliases(owner,keys,name) {
 }
 
 function renderChartCategoria(movs) {
-  const byCat = new Map()
-  movs.forEach(m=>{if(esGasto(m)){const key=String(m.categoria||'Sin clasificar');byCat.set(key,(byCat.get(key)||0)+Number(m.cargo))}})
-  const sorted=[...byCat.entries()].sort((a,b)=>b[1]-a[1])
-  const colors = sorted.map((_,i)=>i===0?'#9ab5ff':i<3?'#7399fa':'#506b96')
+  const grouped=groupExpenses(movs,esGasto)
+  if(state.categoryFocus&&!grouped.items.some(g=>g.id===state.categoryFocus))state.categoryFocus=''
+  const focused=grouped.items.find(g=>g.id===state.categoryFocus)
+  const sorted=(focused?focused.children:grouped.items.flatMap(g=>g.children)).map(c=>[c.key,c.total]).sort((a,b)=>b[1]-a[1])
+  const colors=sorted.map(([k])=>categoryFor({categoria:k}).color)
+  document.getElementById('category-chart-title').textContent=focused?'Subcategorías · '+focused.name:'Egresos por subcategoría'
   document.getElementById('chart-cat').parentElement.style.height = Math.max(260, sorted.length * 30 + 45) + 'px'
   if (state.charts.cat) state.charts.cat.destroy()
   state.charts.cat = new Chart(document.getElementById('chart-cat'), {
@@ -620,7 +624,8 @@ function renderChartCategoria(movs) {
       }
     }
   })
-  mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,getOwner:()=>state.userId,loadAliases:loadMerchantAliases,writeAliases:writeMerchantAliases,esGasto,fmt,fmtK,nombreMes,esc})
+  const explorer=mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,getOwner:()=>state.userId,loadAliases:loadMerchantAliases,writeAliases:writeMerchantAliases,esGasto,fmt,fmtK,nombreMes,esc})
+  renderHierarchy(document.getElementById('category-hierarchy'),grouped,{fmt,esc,periodLabel:state.mesSeleccionado?nombreMes(state.mesSeleccionado):'Todo el histórico',selected:state.categoryFocus,openLeaf:explorer.open,onSelect:id=>{state.categoryFocus=id;renderChartCategoria(movs);const active=[...document.querySelectorAll('#category-hierarchy .tax-card')].find(b=>b.dataset.tax===id);active?.focus({preventScroll:true})}})
 }
 
 function renderChartIngresos(movs) {
@@ -698,13 +703,21 @@ function renderMovs() {
   const catSel = document.getElementById('f-cat')
   const mesAct = mesSel.value, catAct = catSel.value
   const meses = [...new Set(state.movs.map(m => m.fecha.slice(0, 7)))].sort().reverse()
-  const cats = [...new Set(state.movs.map(m => m.categoria))].sort()
+  const groupSel=document.getElementById('f-group'), groupAct=groupSel.value
+  groupSel.innerHTML='<option value="">Todas las categorías</option>'+taxonomy.filter(g=>state.movs.some(m=>categoryFor(m).id===g.id)).map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('')
+  groupSel.value=groupAct
   mesSel.innerHTML = '<option value="">Todos los meses</option>' + meses.map(m => `<option value="${m}">${nombreMes(m)}</option>`).join('')
-  catSel.innerHTML = '<option value="">Todas las categorías</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')
-  mesSel.value = mesAct; catSel.value = catAct
+  mesSel.value = mesAct; updateLeafOptions(catAct)
   aplicarFiltros()
 }
 
+function updateLeafOptions(previous=document.getElementById('f-cat').value){
+  const parent=document.getElementById('f-group').value,sel=document.getElementById('f-cat')
+  const cats=[...new Set(state.movs.filter(m=>!parent||categoryFor(m).id===parent).map(leafOf))].sort((a,b)=>a.localeCompare(b,'es-CL'))
+  sel.innerHTML='<option value="">Todas las subcategorías</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')
+  sel.value=cats.includes(previous)?previous:''
+}
+document.getElementById('f-group').addEventListener('change',()=>{updateLeafOptions('');aplicarFiltros()})
 function badgeTipo(tipo) {
   return { Necesario: 'nec', Prescindible: 'pres', Ingreso: 'ing', 'Movimiento interno': 'ing', Excluir: 'excl' }[tipo] || 'unc'
 }
@@ -716,7 +729,9 @@ function aplicarFiltros() {
   const texto = document.getElementById('f-texto').value.toLowerCase()
   let filtered = state.movs
   if (mes) filtered = filtered.filter(m => m.fecha.startsWith(mes))
-  if (cat) filtered = filtered.filter(m => m.categoria === cat)
+  const parent=document.getElementById('f-group').value
+  if(parent)filtered=filtered.filter(m=>categoryFor(m).id===parent)
+  if (cat) filtered = filtered.filter(m => leafOf(m) === cat)
   if (tipo) filtered = filtered.filter(m => m.tipo === tipo)
   if (texto) filtered = filtered.filter(m => m.descripcion.toLowerCase().includes(texto))
   const container = document.getElementById('movs-list')
@@ -729,7 +744,7 @@ function aplicarFiltros() {
     const origen = m.origen === 'email' ? '<span title="Llegó por correo">✉ </span>' : ''
     return `<div class="mov-row" onclick="editarMov(${m.id})">
       <span class="mov-fecha">${m.fecha.slice(8, 10)}/${m.fecha.slice(5, 7)}/${m.fecha.slice(2, 4)}</span>
-      <div><div class="mov-desc">${origen}${esc(m.descripcion)}</div><div class="mov-cat">${esc(m.categoria)} · ${esc(m.fuente)}</div></div>
+      <div><div class="mov-desc">${origen}${esc(m.descripcion)}</div><div class="mov-cat">${esc(pathFor(m))} · ${esc(m.fuente)}</div></div>
       <span class="badge ${badgeTipo(m.tipo)}">${esc(m.tipo)}</span>
       <span class="mov-monto ${cls}">${monto}</span>
     </div>`
@@ -776,7 +791,7 @@ window.editarMov = (id) => {
   showModal(`
     <h3>Editar movimiento</h3>
     <p style="font-size:12px;color:var(--text-dim)">${esc(m.descripcion)} · ${m.cargo > 0 ? '-' + fmt(m.cargo) : '+' + fmt(m.abono)}</p>
-    <label>Categoría</label>
+    <label>Subcategoría (clasificación bancaria)</label>
     ${selectorCategoria('m-cat-select', 'm-cat-nueva', cats, m.categoria)}
     <label>Tipo</label>
     <select id="m-tipo">${opcionesTipo(m.tipo)}</select>
@@ -860,9 +875,9 @@ function renderDic() {
   const cats = [...new Set(state.dic.map(d => d.categoria))].sort()
   container.innerHTML += `
     <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)">
-      <h3 style="margin-bottom:8px">Renombrar categoría masivamente</h3>
+      <h3 style="margin-bottom:8px">Renombrar subcategoría masivamente</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
-        <div style="flex:1;min-width:140px"><label style="font-size:11px;color:var(--text-dim)">Categoría actual</label>
+        <div style="flex:1;min-width:140px"><label style="font-size:11px;color:var(--text-dim)">Subcategoría actual</label>
           <select id="ren-from">${cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>
         <div style="flex:1;min-width:140px"><label style="font-size:11px;color:var(--text-dim)">Nuevo nombre</label>
           <input type="text" id="ren-to" /></div>
@@ -892,7 +907,7 @@ window.editarDic = (id) => {
     <h3>${id ? 'Editar' : 'Agregar'} concepto</h3>
     <label>Código (texto que aparece en la descripción)</label><input type="text" id="d-codigo" value="${esc(d.codigo)}" />
     <label>Significado</label><input type="text" id="d-significado" value="${esc(d.significado)}" />
-    <label>Categoría</label>
+    <label>Subcategoría (clasificación bancaria)</label>
     ${selectorCategoria('d-cat-select', 'd-cat-nueva', cats, d.categoria)}
     <label>Tipo</label>
     <select id="d-tipo">${opcionesTipo(d.tipo, false)}</select>
@@ -954,7 +969,7 @@ window.editarPres = (id) => {
   const cats = [...new Set(state.movs.filter(esGasto).map(m => m.categoria).concat(state.dic.map(d => d.categoria)))].filter(c => c && c !== 'Sin clasificar').sort()
   showModal(`
     <h3>${id ? 'Editar' : 'Agregar'} presupuesto</h3>
-    <label>Categoría</label>
+    <label>Subcategoría (clasificación bancaria)</label>
     <select id="p-cat-select">${cats.map(c => `<option value="${esc(c)}" ${c === p.categoria ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
     <label>Límite mensual ($)</label><input type="number" id="p-limite" value="${p.limite_mensual}" />
     <label>Alertarme al alcanzar (%)</label><input type="number" id="p-alerta" value="${p.alerta_porcentaje}" min="1" max="100" />
@@ -1015,7 +1030,7 @@ async function checkAuth() {
   }
 }
 
-sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { closeCategoryExplorer(); state.mesSeleccionado = null; state.userId = null; state.movs = []; mostrarLogin(true) } })
+sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { closeCategoryExplorer(); state.mesSeleccionado = null; state.categoryFocus=''; state.userId = null; state.movs = []; mostrarLogin(true) } })
 
 document.getElementById('login-btn').addEventListener('click', async () => {
   const email = document.getElementById('login-email').value.trim()

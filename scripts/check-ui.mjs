@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const read = p => readFileSync(new URL('../'+p, import.meta.url),'utf8');
 const app=read('app.js'), mod=read('category-explorer.js'), html=read('index.html'), schema=read('schema.sql');
-for(const token of ['import { mountCategoryExplorer, closeCategoryExplorer }','async function loadMerchantAliases','async function writeMerchantAliases','mountCategoryExplorer({chart:state.charts.cat','loadAliases:loadMerchantAliases','writeAliases:writeMerchantAliases','closeCategoryExplorer(); state.userId']) assert.ok(app.includes(token),'Regresión en app.js: '+token);
+for(const token of ['import { mountCategoryExplorer, closeCategoryExplorer }','async function loadMerchantAliases','async function writeMerchantAliases','mountCategoryExplorer({chart:state.charts.cat','loadAliases:loadMerchantAliases','writeAliases:writeMerchantAliases','closeCategoryExplorer(); state.mesSeleccionado = null']) assert.ok(app.includes(token),'Regresión en app.js: '+token);
 assert.ok(html.includes('id="chart-cat"'),'Falta gráfico de categorías');
 assert.ok(mod.includes("rankScope='period'"),'Ranking no sigue el período');
 assert.ok(schema.includes('public.comercios_homologados'),'Falta tabla en esquema');
@@ -39,3 +39,7 @@ assert.equal(merchantComposition(compRows,'X','2026-10',m=>m.cargo>0,aliases).to
 assert.equal(merchantComposition(compRows,'X','2026-12',m=>m.cargo>0,aliases).groups.length,0);
 assert.ok(mod.includes("compositionPeriod.value=key"));assert.ok(mod.includes("renderComposition()"));
 console.log('OK: composición mensual y participación por comercio');
+
+const {categoryFor,groupExpenses}=await import('data:text/javascript;base64,'+Buffer.from(read('taxonomy.js')).toString('base64'));
+const hierarchical=[{categoria:'Green',tipo:'Prescindible',cargo:100},{categoria:'Videojuegos',tipo:'Prescindible',cargo:50},{categoria:'Mercadería',tipo:'Necesario',cargo:200},{categoria:'Pago Tarjeta de Crédito',tipo:'Excluir',cargo:999},{categoria:'Nueva',tipo:'Necesario',cargo:10}];
+const g=groupExpenses(hierarchical,h.esGasto);assert.equal(g.total,360);assert.equal(g.items.find(x=>x.id==='leisure').total,150);assert.equal(categoryFor(hierarchical[0]).id,'leisure');assert.equal(categoryFor(hierarchical[4]).id,'other');assert.ok(html.includes('id="f-group"'));assert.ok(app.includes('renderHierarchy('));console.log('OK: jerarquía, Green, exclusiones y categorías desconocidas');

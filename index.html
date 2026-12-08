@@ -18,6 +18,7 @@
   </script>
   <link rel="stylesheet" id="styles-link" href="styles.css?v=merchant-10">
   <link rel="stylesheet" href="overview.css?v=1">
+  <link rel="stylesheet" href="taxonomy.css?v=1">
 </head>
 <body>
   
@@ -56,8 +57,9 @@
       </div>
       <div id="radar-financiero" aria-live="polite"></div>
       <div class="st-heading"><div><p class="eyebrow">01 / GASTOS</p><h2>¿Dónde va tu dinero?</h2></div><p class="hint">Explora cada categoría, comercio y compra.</p></div>
+      <section id="category-hierarchy" class="tax-panel" aria-label="Mapa de categorías"></section>
       <div class="st-spending">
-        <div class="card dashboard-card category-panel"><h2>Egresos por categoría</h2><div class="chart-wrap"><canvas id="chart-cat"></canvas></div></div>
+        <div class="card dashboard-card category-panel"><h2 id="category-chart-title">Egresos por subcategoría</h2><div class="chart-wrap"><canvas id="chart-cat"></canvas></div></div>
         <div class="card dashboard-card distribution-panel"><h2>Distribución del gasto</h2><p class="hint">Egresos brutos por tipo.</p><div class="chart-wrap" style="height:260px"><canvas id="chart-tipo"></canvas></div></div>
       </div>
       <div class="st-heading"><div><p class="eyebrow">02 / EVOLUCIÓN</p><h2>Tu historial en perspectiva</h2></div></div>
@@ -86,7 +88,8 @@
         <h2>Movimientos <span id="movs-count" class="hint" style="font-weight:400"></span></h2>
         <div class="filters">
           <select id="f-mes"><option value="">Todos los meses</option></select>
-          <select id="f-cat"><option value="">Todas las categorías</option></select>
+          <select id="f-group" aria-label="Categoría principal"><option value="">Todas las categorías</option></select>
+          <select id="f-cat" aria-label="Subcategoría"><option value="">Todas las subcategorías</option></select>
           <select id="f-tipo">
             <option value="">Todos los tipos</option>
             <option value="Necesario">Necesario</option>
@@ -131,6 +134,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'</script>
   <script>Chart.register(ChartDataLabels); Chart.defaults.plugins.datalabels.display = false;</script>
-  <script type="module" src="app.js?v=studio-3"></script>
+  <script type="module" src="app.js?v=studio-4"></script>
 </body>
 </html>
