@@ -135,7 +135,10 @@ function parsearCorreo(asunto, body, fechaCorreo) {
   if (/Aviso de transferencia de fondos/i.test(asunto) && (m = t.match(/Monto \$\s?([\d.]+)/i))) {
     const quien = (t.match(/cliente (.+?) ha efectuado/i) || [, 'tercero'])[1].trim()
     const asuntoTx = (t.match(/Asunto (.+?) Datos de destinatario/i) || [, ''])[1].trim()
-    return { fecha: f, descripcion: 'TRASPASO DE:' + quien + (asuntoTx ? ' (' + asuntoTx + ')' : ''), cargo: 0, abono: monto(m[1]), fuente: 'Débito' }
+    // El aviso llega aunque el destino sea otra cuenta tuya (ej. Mercado Pago): ahí la plata entró a esa cuenta, no al Banco de Chile
+    const bancoDestino = (t.match(/Datos de destinatario .*? Banco (.+?) Cuenta destino/i) || [, 'Banco Chile'])[1]
+    const fuente = /chile|edwards/i.test(bancoDestino) ? 'Débito' : /mercado ?pago/i.test(bancoDestino) ? 'Mercado Pago' : 'Otra cuenta'
+    return { fecha: f, descripcion: 'TRASPASO DE:' + quien + (asuntoTx ? ' (' + asuntoTx + ')' : ''), cargo: 0, abono: monto(m[1]), fuente }
   }
 
   // Pago de cuentas (Servipag, etc.)
@@ -156,7 +159,11 @@ function parsearCorreo(asunto, body, fechaCorreo) {
   // Mercado Pago: transferencia enviada (las que van a tu propia cuenta se ignoran: es un traspaso interno)
   if (/Tu transferencia fue enviada/i.test(asunto) && (m = t.match(/transferencia de \$\s?([\d.]+)/i))) {
     const nombre = (t.match(/Nombre y apellido:\s*(.+?)\s+Entidad/i) || [, 'tercero'])[1].trim()
-    if (/marcos/i.test(nombre) && /valenzuela/i.test(nombre)) return null
+    // A tu propia cuenta: sale de tu ahorro en Mercado Pago hacia el banco (movimiento interno, no es gasto)
+    if (/marcos/i.test(nombre) && /valenzuela/i.test(nombre)) {
+      return { fecha: f, descripcion: 'TRASPASO A:' + nombre + ' (desde Mercado Pago)', cargo: monto(m[1]), abono: 0, fuente: 'Mercado Pago',
+        clase: { categoria: 'Movimiento Cuenta Mercado Pago', tipo: 'Movimiento interno' } }
+    }
     return { fecha: f, descripcion: 'TRASPASO A:' + nombre, cargo: monto(m[1]), abono: 0, fuente: 'Mercado Pago' }
   }
 
@@ -180,8 +187,9 @@ function parsearCorreo(asunto, body, fechaCorreo) {
 function completar(mov, msgId, dic) {
   if (mov.moneda === 'USD') mov.cargo = Math.round(mov.monto_original * dolar(mov.fecha))
   const desc = mov.descripcion.toUpperCase()
-  let clase = null
-  for (const d of dic) { if (desc.indexOf(d.codigo.toUpperCase().replace(/\s+/g, ' ')) >= 0) { clase = d; break } }
+  let clase = mov.clase || null
+  delete mov.clase
+  if (!clase) for (const d of dic) { if (desc.indexOf(d.codigo.toUpperCase().replace(/\s+/g, ' ')) >= 0) { clase = d; break } }
   if (!clase && /^PAGO TARJETA DE CREDITO/.test(desc)) clase = { categoria: 'Pago Tarjeta de Crédito', tipo: 'Excluir' }
   if (!clase) clase = mov.abono > 0 ? { categoria: 'Ingreso sin clasificar', tipo: 'Ingreso' } : { categoria: 'Sin clasificar', tipo: 'Sin clasificar' }
   return Object.assign({
