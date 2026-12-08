@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Publicación de interfaz 2.0
+
+- Interfaz responsive, navegación lateral, tema oscuro petróleo/menta, jerarquía del resumen y formularios renovados.
+- Se conservan los 39 identificadores HTML y la lógica JavaScript, Gmail y Supabase sin cambios. Se comprueba estáticamente la compatibilidad; prueba autenticada pendiente.
+- Cloudflare queda pendiente por instrucción del propietario; se conserva GitHub Pages.
+
 ## 2026-12-08 — Preparación de alojamiento y privacidad
 
 - Retiro de datos personales de la documentación visible en la rama principal. El historial previo requiere restringir la visibilidad del repositorio; no se reescribió.
