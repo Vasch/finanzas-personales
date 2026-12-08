@@ -1,7 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=8'
 import { summarize, renderOverview, renderTrend } from './overview.js?v=3'
-import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy, typeMix, mixMarkup, renderOpportunity } from './taxonomy.js?v=7'
+import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy, typeMix, mixMarkup, renderOpportunity, installTaxonomy, resetTaxonomy, availableLeaves, metadataFor } from './taxonomy.js?v=8'
+import { renderPlanning, resetPlanning } from './planning.js?v=1'
+import { merchantName, merchantKey } from './category-explorer.js?v=8'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -12,7 +14,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY)
 const UMBRAL_EXTRAORDINARIO = 1000000
 const TIPOS_GASTO_EXCLUIDOS = ['Ingreso', 'Movimiento interno', 'Excluir']
 
-const state = { movs: [], dic: [], pres: [], charts: {}, mesSeleccionado: null, categoryFocus: '', userId: null, pendiente: null }
+const state = { movs: [], dic: [], pres: [], charts: {}, mesSeleccionado: null, categoryFocus: '', userId: null, pendiente: null, planningSequence: 0, explorer: null }
 
 const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n || 0)).toLocaleString('es-CL')
 const fmtK = v => { const a = Math.abs(v), s = v < 0 ? '-' : ''; return s + (a >= 1e6 ? '$' + (a / 1e6).toFixed(1) + 'M' : a >= 1000 ? '$' + (a / 1000).toFixed(0) + 'K' : '$' + a) }
@@ -46,6 +48,7 @@ function irATab(tab) {
   if (tab === 'movimientos') renderMovs()
   if (tab === 'diccionario') renderDic()
   if (tab === 'presupuestos') renderPres()
+  if (tab === 'planificar') renderPlan()
   if (tab === 'inicio') renderInicio()
 }
 
@@ -107,12 +110,16 @@ async function traerTodo(tabla, orden) {
 }
 
 async function cargarDatos() {
+  const owner=state.userId
   try {
-    const [movs, dic, pres] = await Promise.all([
+    const [movs, dic, pres, cats] = await Promise.all([
       traerTodo('movimientos', { col: 'fecha', asc: false }),
       traerTodo('diccionario', { col: 'categoria', asc: true }),
-      traerTodo('presupuestos')
+      traerTodo('presupuestos'),
+      loadTaxonomy(owner).catch(err=>{console.warn('Catálogo de categorías:',err);return []})
     ])
+    if(!owner||state.userId!==owner)return
+    installTaxonomy(cats)
     state.movs = movs.map(m => ({ ...m, cargo: Number(m.cargo) || 0, abono: Number(m.abono) || 0 }))
     state.dic = dic
     state.pres = pres
@@ -120,6 +127,25 @@ async function cargarDatos() {
   } catch (err) {
     mostrarError('No se pudieron cargar los datos: ' + err.message)
   }
+}
+
+async function loadTaxonomy(owner){
+ if(!owner||owner!==state.userId)throw Error('Sesión no disponible');
+ const out=[];
+ for(let from=0;;from+=1000){
+  const {data,error}=await sb.from('categorias').select('hoja,grupo_id,grupo,categoria,subcategoria,color,orden').eq('user_id',owner).order('orden').order('hoja').range(from,from+999);
+  if(error)throw error;out.push(...data);if(data.length<1000)break;
+ }
+ return out;
+}
+async function renderPlan(){
+ const root=document.getElementById('planning-content'),owner=state.userId,seq=++state.planningSequence;
+ if(!owner||!root)return;
+ root.innerHTML='<p class="hint">Cargando compromisos y gastos de vacaciones…</p>';
+ let aliases=new Map(),aliasError=false;
+ try{aliases=await loadMerchantAliases(owner)}catch(e){aliasError=true;console.warn('Alias planificación:',e)}
+ if(state.userId!==owner||seq!==state.planningSequence)return;
+ renderPlanning(root,state.movs,{fmt,fmtK,esc,nombreMes,esGasto,esExtra,nowMonth:mesLocal(),merchantName:m=>merchantName(m,aliases),hasAlias:m=>aliases.has(merchantKey(m.descripcion)),aliasError,metadataFor,onInspect:(leaf,period)=>{state.mesSeleccionado=period||'';state.categoryFocus=categoryFor({categoria:leaf}).id;irATab('inicio');state.explorer?.open(leaf)}});
 }
 
 // ---------- Lectura de cartolas XLS ----------
@@ -625,7 +651,7 @@ function renderChartCategoria(movs) {
       }
     }
   })
-  const explorer=mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,getOwner:()=>state.userId,loadAliases:loadMerchantAliases,writeAliases:writeMerchantAliases,esGasto,fmt,fmtK,nombreMes,esc,typeMix,mixMarkup})
+  const explorer=state.explorer=mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,getOwner:()=>state.userId,loadAliases:loadMerchantAliases,writeAliases:writeMerchantAliases,esGasto,fmt,fmtK,nombreMes,esc,typeMix,mixMarkup})
   renderHierarchy(document.getElementById('category-hierarchy'),grouped,{fmt,esc,periodLabel:state.mesSeleccionado?nombreMes(state.mesSeleccionado):'Todo el histórico',selected:state.categoryFocus,openLeaf:explorer.open,onSelect:id=>{state.categoryFocus=id;renderChartCategoria(movs);const active=[...document.querySelectorAll('#category-hierarchy .tax-card')].find(b=>b.dataset.tax===id);active?.focus({preventScroll:true});if(id)document.querySelector('.tax-detail')?.scrollIntoView({behavior:'smooth',block:'start'})}})
   renderChartTipo(focused?movs.filter(m=>categoryFor(m).id===focused.id):movs,focused?.name)
 }
@@ -789,7 +815,7 @@ function sugerirCodigo(desc) {
 window.editarMov = (id) => {
   const m = state.movs.find(x => x.id === id)
   if (!m) return
-  const cats = [...new Set(state.movs.map(x => x.categoria).concat(state.dic.map(d => d.categoria)))]
+  const cats = [...new Set(availableLeaves().concat(state.movs.map(x => x.categoria),state.dic.map(d => d.categoria)))]
     .filter(c => c && c !== 'Sin clasificar' && c !== 'Ingreso sin clasificar').sort()
   showModal(`
     <h3>Editar movimiento</h3>
@@ -905,7 +931,7 @@ document.getElementById('btn-add-dic').addEventListener('click', () => editarDic
 
 window.editarDic = (id) => {
   const d = id ? state.dic.find(x => x.id === id) : { codigo: '', significado: '', categoria: '', tipo: 'Necesario' }
-  const cats = [...new Set(state.dic.map(x => x.categoria))].filter(c => c).sort()
+  const cats = [...new Set(availableLeaves().concat(state.dic.map(x => x.categoria)))].filter(c => c).sort()
   showModal(`
     <h3>${id ? 'Editar' : 'Agregar'} concepto</h3>
     <label>Código (texto que aparece en la descripción)</label><input type="text" id="d-codigo" value="${esc(d.codigo)}" />
@@ -952,7 +978,7 @@ function renderPres() {
   if (state.pres.length === 0) { container.innerHTML = '<div class="empty">Sin presupuestos.</div>'; return }
   const mesActual = mesLocal()
   container.innerHTML = state.pres.map(p => {
-    const gastado = state.movs.filter(m => m.categoria === p.categoria && m.fecha.startsWith(mesActual) && m.cargo > 0).reduce((s, m) => s + m.cargo, 0)
+    const gastado = state.movs.filter(m => m.categoria === p.categoria && m.fecha.startsWith(mesActual) && esGasto(m)).reduce((s, m) => s + m.cargo, 0)
     const pct = p.limite_mensual ? Math.round(gastado / p.limite_mensual * 100) : 0
     const color = pct >= 100 ? 'var(--danger)' : pct >= p.alerta_porcentaje ? 'var(--warning)' : 'var(--success)'
     return `<div class="pres-row">
@@ -969,7 +995,7 @@ document.getElementById('btn-add-pres').addEventListener('click', () => editarPr
 
 window.editarPres = (id) => {
   const p = id ? state.pres.find(x => x.id === id) : { categoria: '', limite_mensual: 0, alerta_porcentaje: 80 }
-  const cats = [...new Set(state.movs.filter(esGasto).map(m => m.categoria).concat(state.dic.map(d => d.categoria)))].filter(c => c && c !== 'Sin clasificar').sort()
+  const cats = [...new Set(availableLeaves({expensesOnly:true}).concat(state.movs.filter(esGasto).map(m=>m.categoria),state.dic.filter(d=>!['Ingreso','Movimiento interno','Excluir'].includes(d.tipo)).map(d=>d.categoria)))].filter(c => c && c !== 'Sin clasificar').sort()
   showModal(`
     <h3>${id ? 'Editar' : 'Agregar'} presupuesto</h3>
     <label>Subcategoría (clasificación bancaria)</label>
@@ -1029,11 +1055,12 @@ async function checkAuth() {
     renderInicio()
   } else {
     state.userId = null
+    resetTaxonomy(); resetPlanning()
     mostrarLogin(true)
   }
 }
 
-sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { closeCategoryExplorer(); state.mesSeleccionado = null; state.categoryFocus=''; state.userId = null; state.movs = []; mostrarLogin(true) } })
+sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { closeCategoryExplorer(); state.mesSeleccionado = null; state.categoryFocus=''; state.userId = null; state.movs = []; state.explorer=null; state.planningSequence++; resetTaxonomy(); resetPlanning(); document.getElementById('planning-content').replaceChildren(); mostrarLogin(true) } })
 
 document.getElementById('login-btn').addEventListener('click', async () => {
   const email = document.getElementById('login-email').value.trim()

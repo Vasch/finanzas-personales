@@ -38,6 +38,9 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 
 ## Contrato de interfaz (obligatorio)
 
+- Catálogo dinámico: `public.categorias` es fuente de verdad autenticada, cargada por propietario con RLS. `taxonomy.js` conserva respaldo sin depender de red, valida IDs/colores y mantiene hojas originales. No cambiar clasificación ni esquema desde UI. Preservar `installTaxonomy`, `resetTaxonomy`, `loadTaxonomy` y los selectores de hojas.
+- Planificación: `planning.js`/`planning.css` y `renderPlan` son analítica de solo lectura. Vacaciones por mes/hoja (no inferir destinos); recurrentes observados y renovaciones posibles son estimaciones, no pagos confirmados. Cuotas únicamente cuando existan metadatos explícitos y válidos; no sumar proyecciones al gasto ni inventar calendarios. Mantener separación de responsabilidades y coordinar cambios de esquema.
+
 - Preservar `renderOpportunity` y `opportunitySnapshot`: simulación local de reducción de egresos ordinarios prescindibles, sin modificar movimientos; el ranking enlaza a la categoría principal. Navegación móvil sin desplazamiento horizontal.
 
 - UX analítica: preservar renderTrend en overview.js y su montaje #trend-insights, selector 6/12/todo y selección de mes; separa extraordinarios del flujo habitual. Preservar typeMix/mixMarkup, acumulación por tipo en groupExpenses, composición del explorador y renderChartTipo por categoría enfocada. No alterar clasificaciones ni persistencia desde estos componentes.

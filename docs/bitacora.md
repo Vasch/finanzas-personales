@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Catálogo dinámico y centro de planificación
+
+- Catálogo autenticado desde tabla de categorías, con respaldo local, grupos y familias de subcategorías dinámicos, selector de hojas actualizado y limpieza de sesión. Sin cambios a datos ni esquema.
+- Nueva pestaña Planificar: calendario estimado de compromisos recurrentes, suscripciones por frecuencia, atlas de vacaciones con anillo de composición e histórico mensual, y sección de cuotas preparada para metadatos explícitos. No se deduce vigencia, pago efectivo ni destino de viaje; estimaciones separadas del gasto registrado.
+- Diseño móvil de cinco pestañas y componentes responsive; preserva explorador, presupuestos e importadores. Pruebas de cálculo, sintaxis y regresión de contratos; prueba visual autenticada pendiente.
+
+
 ## 2026-12-08 — Simulador de ajuste y navegación móvil
 
 - Simulación de reducción porcentual sobre gastos prescindibles ordinarios del período, con ranking de categorías enlazado al explorador. Sin persistencia ni proyección de ahorro garantizado. Navegación móvil de cuatro pestañas visibles y gráficos redundantes bajo detalle desplegable. Meses sin registros no seleccionables. Sin cambios de base de datos.

@@ -1,4 +1,4 @@
-const CACHE = 'finanzas-studio-v10'
+const CACHE = 'finanzas-studio-v11'
 self.addEventListener('install', e => e.waitUntil(self.skipWaiting()))
 self.addEventListener('activate', e => e.waitUntil((async()=>{
  for(const key of await caches.keys()) if(key.startsWith('finanzas-')&&key!==CACHE) await caches.delete(key)
@@ -8,7 +8,7 @@ self.addEventListener('fetch', e=>{
  const url=new URL(e.request.url)
  if(e.request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(new URL(self.registration.scope).pathname))return
  const relative=url.pathname.slice(new URL(self.registration.scope).pathname.length)
- const allowed=/^(?:index\.html|app\.js|radar\.js|category-explorer\.js|overview\.js|overview\.css|taxonomy\.js|taxonomy\.css|styles\.css|manifest\.json|icon(?:-blue)?-(?:192|512)\.png)$/.test(relative)||relative===''
+ const allowed=/^(?:index\.html|app\.js|radar\.js|category-explorer\.js|overview\.js|overview\.css|taxonomy\.js|taxonomy\.css|planning\.js|planning\.css|styles\.css|manifest\.json|icon(?:-blue)?-(?:192|512)\.png)$/.test(relative)||relative===''
  if(!allowed)return
  e.respondWith((async()=>{
   try{
