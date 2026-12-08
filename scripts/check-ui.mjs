@@ -12,3 +12,14 @@ const aliases=new Map([['A','Comercio'],['A LOCAL','Comercio']]);
 const selected=categorySnapshot(rows,'X','2026-11',m=>m.cargo>0);const rank=merchantRanking(selected.rows,aliases);
 assert.equal(rank.length,1);assert.equal(rank[0].count,2);assert.equal(rank[0].total,300);
 console.log('OK: contratos de explorador y homologación mensual');
+
+const {summarize}=await import('data:text/javascript;base64,'+Buffer.from(read('overview.js')).toString('base64'));
+const h={esGasto:m=>m.cargo>0&&!['Ingreso','Movimiento interno','Excluir'].includes(m.tipo),esExtra:m=>m.cargo>=1000000,esIngresoNormal:m=>m.tipo==='Ingreso'&&m.categoria!=='Reembolso',esIngresoExtra:()=>false,esReembolso:m=>m.categoria==='Reembolso',montoIngreso:m=>(m.abono||0)+(m.cargo||0)};
+const fixture=[{fecha:'2026-11-01',tipo:'Ingreso',abono:1000,origen:'cartola',fuente:'Débito'},{fecha:'2026-11-02',tipo:'Necesario',cargo:400,categoria:'A'},{fecha:'2026-11-03',tipo:'Ingreso',categoria:'Reembolso',abono:50},{fecha:'2026-11-04',tipo:'Movimiento interno',cargo:200},{fecha:'2026-10-01',tipo:'Ingreso',abono:9000}];
+const a=summarize(fixture,'2026-11',h);
+assert.equal(a.net,650);assert.equal(a.normal,350);assert.equal(a.gross,400);assert.equal(a.partial,false);
+assert.equal(summarize(fixture,'2026-10',h).partial,true);
+assert.ok(app.includes('renderOverview(document.getElementById'));
+assert.ok(!app.includes('tasaPatrimonio'));
+assert.ok(html.includes('overview.css'));
+console.log('OK: Studio, período, reembolsos y exclusión de transferencias');

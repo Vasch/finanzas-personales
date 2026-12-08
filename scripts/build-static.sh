@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p dist
-for file in index.html app.js styles.css sw.js manifest.json icon-192.png icon-512.png icon-blue-192.png icon-blue-512.png radar.js category-explorer.js; do
+for file in index.html app.js styles.css sw.js manifest.json icon-192.png icon-512.png icon-blue-192.png icon-blue-512.png radar.js category-explorer.js overview.js overview.css; do
   test -f "$file"
   cp "$file" "dist/$file"
 done

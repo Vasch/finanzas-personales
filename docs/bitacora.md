@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Studio, resumen financiero
+
+- Panel visual independiente: flujo registrado, composición, actividad y calidad de datos, categorías y comercio visibles sin desplegables; historial debajo. Conservados importadores, reglas, reembolsos, homologaciones y explorador. Eliminada tasa patrimonial incorrecta; aviso de cobertura parcial y último mes inicial. SW/build actualizados. Pruebas de cálculo y contrato; validación visual con sesión real pendiente.
+
+
 ## 2026-12-08 — Clasificación de alimento para mascota
 
 - Comercio confirmado por el propietario, reclasificado y homologado en Supabase. Se actualizaron las reglas automáticas y se verificaron las operaciones históricas. Detalles privados en Notion. Sin cambios de código ni esquema.

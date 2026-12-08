@@ -38,6 +38,8 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 
 ## Contrato de interfaz (obligatorio)
 
+- Studio: `overview.js` y `overview.css` son módulos de presentación. Mantener import y llamada renderOverview desde renderInicio, IDs de gráficos y explorador. No reintroducir tasa patrimonial sin activos/pasivos. Trabajar desde main actualizado y en ramas separadas; ChatGPT UI, Claude datos/importación. Revisar diff antes de integrar. No sobrescribir archivos con copias antiguas.
+
 - Antes de cada cambio, actualizar la copia local con el último `main`; aplicar parches pequeños, nunca reemplazar `app.js` completo con una versión anterior.
 - Mantener `category-explorer.js`, import de `mountCategoryExplorer` y `closeCategoryExplorer`, adaptadores `loadMerchantAliases` y `writeMerchantAliases` y llamada en `renderChartCategoria`. El ranking sigue el período seleccionado; la tabla `comercios_homologados` guarda alias privados con RLS. No volver a usar localStorage para las homologaciones.
 - Ejecutar `node scripts/check-ui.mjs` antes de cualquier publicación. Si falla, recuperar la integración desde el último commit que la contiene y revisar el diff. No publicar cambios que eliminen funcionalidades del otro agente.
