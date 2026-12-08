@@ -379,8 +379,8 @@ main { margin-left: var(--sidebar-width); max-width: none; padding: 36px clamp(2
 .metric-label { color: var(--text-dim); font-size: 12px; text-transform: none; letter-spacing: 0; margin-bottom: 9px; }
 .metric-value { font-size: clamp(19px,1.7vw,28px); font-weight: 700; letter-spacing: -.65px; overflow-wrap: anywhere; }
 .metric-value.neutral { color: var(--text); }
-.metric:nth-child(3) { background: linear-gradient(135deg,#183c37,#142b31); border-color: #315b51; }
-.metric:nth-child(3) .metric-value.neutral { color: var(--accent); }
+.metric:nth-child(4) { background: linear-gradient(135deg,#183c37,#142b31); border-color: #315b51; }
+
 .dashboard-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; align-items: start; }
 .dashboard-grid > div { min-width: 0; }
 .dashboard-grid .card { margin-bottom: 0; }
