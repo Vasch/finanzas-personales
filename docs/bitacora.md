@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Auditoría y consolidación de suscripciones digitales
+
+- Se revisaron cargos y comprobantes de servicios digitales; se homologaron descripciones y se clasificaron suscripciones confirmadas, distinguiendo compras puntuales de videojuegos. No se añadieron reglas generales para vendedores multiproducto. Se detectó una suscripción con comprobante pero sin movimiento bancario importado; queda pendiente conciliación. Detalles privados en Notion. Sin cambios de montos, código o esquema.
+
+
 ## 2026-12-08 — Homologación de suscripciones
 
 - Se clasificaron cuatro servicios de suscripción confirmados por el propietario, con alias y reglas específicas de sus variantes bancarias. Verificación SQL aprobada. Sin cambios de código, esquema o importes.
