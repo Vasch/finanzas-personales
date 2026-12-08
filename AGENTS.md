@@ -36,6 +36,12 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 
 `tipo` ∈ `Necesario`, `Prescindible`, `Ingreso`, `Movimiento interno` (traspasos entre cuentas propias, ej. Mercado Pago), `Excluir` (pagos de tarjeta: el gasto ya se cuenta en cada compra), `Sin clasificar`.
 
+## Contratos de visualización y homologación
+
+- Preservar `category-explorer.js`, su import, `mountCategoryExplorer` en `renderChartCategoria` y `closeCategoryExplorer` en logout. Aplicar parches sobre el último main, no reemplazar archivos por copias antiguas.
+- `comercios_homologados`: PK (user_id, descripcion_normalizada), nombre_homologado, RLS por usuario. Alias independientes de categorías y movimientos. Usar adaptadores `loadMerchantAliases` y `writeMerchantAliases`; los datos personales no van en el repositorio.
+- Ranking por defecto sigue el mes seleccionado y permite cambiar a histórico completo. No alterar el filtro mensual al trabajar en importadores.
+
 ## Reglas que no hay que romper
 
 - **Paginación:** Supabase devuelve máx. 1000 filas; usar `traerTodo()` en `app.js`.

@@ -67,3 +67,16 @@ begin
          with check ((select auth.uid()) = user_id)', t);
   end loop;
 end $$;
+
+-- Alias de comercios, independientes de movimientos y clasificación.
+create table if not exists public.comercios_homologados (
+ user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+ descripcion_normalizada text not null check (length(descripcion_normalizada) between 1 and 1000),
+ nombre_homologado text not null check (length(trim(nombre_homologado)) between 1 and 100),
+ primary key(user_id, descripcion_normalizada)
+);
+alter table public.comercios_homologados enable row level security;
+revoke all on public.comercios_homologados from public, anon;
+grant select, insert, update, delete on public.comercios_homologados to authenticated;
+drop policy if exists comercios_solo_dueno on public.comercios_homologados;
+create policy comercios_solo_dueno on public.comercios_homologados for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);

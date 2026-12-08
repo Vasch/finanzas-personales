@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Homologación sincronizada y filtro mensual (ChatGPT)
+
+- Creada tabla independiente `comercios_homologados` con `nombre_homologado`, clave por usuario y descripción normalizada, RLS y permisos autenticados. Reglas solicitadas guardadas exclusivamente en Supabase. Esquema documentado en `schema.sql`.
+- Explorador recuperado sobre versión reciente de importación: carga alias de Supabase al abrir, guarda y elimina variantes mediante adaptadores autenticados. Por defecto el ranking sigue el mes seleccionado, y al pulsar un mes en el gráfico se sincroniza con los movimientos. Histórico completo es explícito.
+- No se modifican transacciones, categorías ni importadores. Alias previos de localStorage no se migran automáticamente. Prueba de sintaxis y agrupación con datos ficticios; prueba autenticada pendiente.
+
+
 ## 2026-12-08 (7) — Movimientos con mamá
 
 Corrección pedida por Marcos: los traspasos con su mamá (Gubitza) no son gastos compartidos. Lo que él le paga (cosas suyas que ella compró con su tarjeta o promociones) → `Compras vía mamá` · Prescindible (13 mov., $173.950). Lo que ella le devuelve (algo que él compró para ella, ej. una polera) → `Reembolso mamá`: la app lo resta del gasto en vez de contarlo como ingreso (9 mov., $230.790). Los 2 traspasos grandes de abril 2025 (préstamo de ida y vuelta) se mantienen como movimiento interno.

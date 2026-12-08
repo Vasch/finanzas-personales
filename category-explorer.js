@@ -1,4 +1,4 @@
-// Exploración de categorías, solo lectura. No depende de Supabase.
+// Exploración de categorías. Los alias se persisten mediante el adaptador autenticado de app.js.
 const categoryOf = m => String(m.categoria || 'Sin clasificar')
 const sum = rows => rows.reduce((a,m) => a + (Number(m.cargo)||0),0)
 const monthOf = m => String(m.fecha).slice(0,7)
@@ -36,20 +36,12 @@ export function merchantRanking(rows,aliases=new Map(),order='count'){
  }
  return [...groups.values()].sort((a,b)=>order==='total'?b.total-a.total||b.count-a.count:b.count-a.count||b.total-a.total||a.name.localeCompare(b.name,'es-CL'))
 }
-function readAliases(owner){
- if(!owner)return new Map()
- try{const data=JSON.parse(localStorage.getItem('finance-merchant-alias-v1:'+owner)||'[]');return new Map(Array.isArray(data)?data.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string'):[])}catch{return new Map()}
-}
-function saveAliases(owner,aliases){
- if(!owner)return false
- try{localStorage.setItem('finance-merchant-alias-v1:'+owner,JSON.stringify([...aliases]));return true}catch{return false}
-}
-
-let dialog=null,historyChart=null,returnFocus=null
+let dialog=null,historyChart=null,returnFocus=null,openSequence=0
 export function closeCategoryExplorer(){
+ openSequence++
  if(dialog?.open)dialog.close()
 }
-export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, getOwner, esGasto, fmt, fmtK, nombreMes, esc}) {
+export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, getOwner, loadAliases, writeAliases, esGasto, fmt, fmtK, nombreMes, esc}) {
  const canvas=chart.canvas,wrap=canvas.parentElement
  let controls=wrap.previousElementSibling
  if(!controls?.classList.contains('category-explorer-controls')){
@@ -62,22 +54,28 @@ export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, ge
  categories.forEach((name,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=name;picker.append(option)})
  const button=document.createElement('button');button.type='button';button.className='btn-small category-open';button.textContent='Explorar detalle';button.disabled=true
  picker.addEventListener('change',()=>{button.disabled=picker.value===''})
- const open=name=>{
+ const open=async name=>{
    if(typeof name!=='string')return
+   const owner=getOwner?.(),request=++openSequence
+   if(!owner)return
    const movs=getMovs(),selected=getPeriod()||''
-   let activePeriod=selected,page=0,range='12',historyRange=[],source='',merchant='',rankOrder='count',rankScope='history',rankLimit=10
-   const owner=getOwner?.(),aliases=readAliases(owner)
+   let activePeriod=selected,page=0,range='12',historyRange=[],source='',merchant='',rankOrder='count',rankScope='period',rankLimit=10
+   let aliases=new Map(),aliasError=''
+   button.disabled=true
+   try{aliases=await loadAliases(owner)}catch(err){aliasError='No se pudieron cargar los nombres homologados. Se muestran los nombres bancarios.';console.error('Homologaciones:',err)}finally{button.disabled=picker.value===''}
+   if(request!==openSequence||getOwner?.()!==owner)return
    const pageSize=20
    returnFocus=document.activeElement
    if(!dialog){
      dialog=document.createElement('dialog');dialog.className='category-dialog'
-     dialog.addEventListener('close',()=>{historyChart?.destroy();historyChart=null;dialog.replaceChildren();returnFocus?.focus?.()})
+     dialog.addEventListener('close',()=>{openSequence++;historyChart?.destroy();historyChart=null;dialog.replaceChildren();returnFocus?.focus?.()})
      document.body.append(dialog)
    }
    if(historyChart){historyChart.destroy();historyChart=null}
    dialog.setAttribute('aria-labelledby','category-detail-title')
-   dialog.innerHTML='<div class="category-dialog-body"><div class="category-detail-header"><div><p class="eyebrow">EXPLORADOR / EGRESOS</p><h2 id="category-detail-title">'+esc(name)+'</h2><p class="hint">Histórico registrado y detalle de operaciones.</p></div><button type="button" class="btn-small" data-close autofocus aria-label="Cerrar detalle">Cerrar ×</button></div><div class="category-detail-metrics" data-metrics></div><div class="category-history-header"><div><h3>Evolución mensual</h3><p class="hint">Haz clic en un mes para filtrar los movimientos.</p></div><select data-range aria-label="Rango histórico"><option value="12">12 meses</option><option value="24">24 meses</option><option value="all">Todo el histórico</option></select></div><div class="category-history-chart"><canvas data-history aria-label="Histórico mensual de la categoría" role="img"></canvas></div><p class="hint">Los meses sin registros se muestran sin barra; un monto cero no garantiza cobertura completa.</p><section class="merchant-analysis"><div class="category-history-header"><div><h3>¿Dónde compras con más frecuencia?</h3><p class="hint">Agrupación por comercio y medio de pago. Las variantes se pueden homologar manualmente.</p></div><select data-rank-order aria-label="Orden de comercios"><option value="count">Más compras</option><option value="total">Mayor gasto</option></select></div><div class="merchant-filters"><label>Período del ranking<select data-rank-scope><option value="history">Todo el histórico</option><option value="period">Mes seleccionado</option></select></label><label>Medio de pago<select data-source aria-label="Medio de pago"></select></label></div><div data-ranking></div><button type="button" class="btn-small" data-more>Ver más comercios</button><div class="merchant-editor" data-editor hidden><p class="hint">Nombre homologado para las variantes de descripción seleccionadas. Solo en este navegador; no modifica cartolas.</p><label>Nombre del comercio<input data-alias maxlength="100" type="text" placeholder="Ej. La Tinaja"></label><div data-variants></div><div class="merchant-actions"><button type="button" class="btn-small" data-save-alias>Guardar nombre</button><button type="button" class="btn-small" data-reset-alias>Restaurar originales</button><button type="button" class="btn-small" data-cancel-alias>Cancelar</button></div><p data-alias-status class="hint" role="status"></p></div></section><div class="category-detail-header category-list-header"><div><h3>Movimientos</h3><p class="hint" data-list-count></p></div><select data-period aria-label="Mes de movimientos"></select></div><div class="merchant-selection" data-merchant-selection hidden><span data-merchant-label></span><button type="button" class="btn-small" data-clear-merchant>Ver todos ×</button></div><div data-list class="category-detail-list"></div><div class="category-pagination"><button type="button" class="btn-small" data-prev>Anterior</button><span data-page></span><button type="button" class="btn-small" data-next>Siguiente</button></div></div>'
+   dialog.innerHTML='<div class="category-dialog-body"><div class="category-detail-header"><div><p class="eyebrow">EXPLORADOR / EGRESOS</p><h2 id="category-detail-title">'+esc(name)+'</h2><p class="hint">Histórico registrado y detalle de operaciones.</p></div><button type="button" class="btn-small" data-close autofocus aria-label="Cerrar detalle">Cerrar ×</button></div><div class="category-detail-metrics" data-metrics></div><div class="category-history-header"><div><h3>Evolución mensual</h3><p class="hint">Haz clic en un mes para filtrar los movimientos.</p></div><select data-range aria-label="Rango histórico"><option value="12">12 meses</option><option value="24">24 meses</option><option value="all">Todo el histórico</option></select></div><div class="category-history-chart"><canvas data-history aria-label="Histórico mensual de la categoría" role="img"></canvas></div><p class="hint">Los meses sin registros se muestran sin barra; un monto cero no garantiza cobertura completa.</p><section class="merchant-analysis"><div class="category-history-header"><div><h3>¿Dónde compras con más frecuencia?</h3><p class="hint">Agrupación por comercio y medio de pago. Las variantes se pueden homologar manualmente.</p></div><select data-rank-order aria-label="Orden de comercios"><option value="count">Más compras</option><option value="total">Mayor gasto</option></select></div><div class="merchant-filters"><label>Período del ranking<select data-rank-scope><option value="period">Período seleccionado</option><option value="history">Todo el histórico</option></select></label><label>Medio de pago<select data-source aria-label="Medio de pago"></select></label></div><p class="hint" data-rank-period></p><p class="hint" data-sync-status role="status"></p><div data-ranking></div><button type="button" class="btn-small" data-more>Ver más comercios</button><div class="merchant-editor" data-editor hidden><p class="hint">Nombre homologado para las variantes de descripción seleccionadas. Se guarda en Supabase y se sincroniza entre dispositivos. No modifica cartolas.</p><label>Nombre del comercio<input data-alias maxlength="100" type="text" placeholder="Ej. La Tinaja"></label><div data-variants></div><div class="merchant-actions"><button type="button" class="btn-small" data-save-alias>Guardar nombre</button><button type="button" class="btn-small" data-reset-alias>Restaurar originales</button><button type="button" class="btn-small" data-cancel-alias>Cancelar</button></div><p data-alias-status class="hint" role="status"></p></div></section><div class="category-detail-header category-list-header"><div><h3>Movimientos</h3><p class="hint" data-list-count></p></div><select data-period aria-label="Mes de movimientos"></select></div><div class="merchant-selection" data-merchant-selection hidden><span data-merchant-label></span><button type="button" class="btn-small" data-clear-merchant>Ver todos ×</button></div><div data-list class="category-detail-list"></div><div class="category-pagination"><button type="button" class="btn-small" data-prev>Anterior</button><span data-page></span><button type="button" class="btn-small" data-next>Siguiente</button></div></div>'
    const $=s=>dialog.querySelector(s)
+   $('[data-sync-status]').textContent=aliasError
    const sourceMovs=()=>movs.filter(m=>!source||String(m.fuente||'Sin fuente')===source)
    const categoryRows=()=>sourceMovs().filter(m=>esGasto(m)&&categoryOf(m)===name)
    const snapshot=()=>categorySnapshot(sourceMovs(),name,activePeriod,esGasto)
@@ -96,7 +94,7 @@ export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, ge
      $('[data-prev]').disabled=page===0;$('[data-next]').disabled=page>=pages-1
      if(historyChart){historyChart.data.datasets[0].backgroundColor=historyRange.map(x=>x.key===activePeriod?'#c4d3ff':'#6c96ff');historyChart.update('none')}
    }
-   const selectPeriod=key=>{activePeriod=key;periodSelect.value=key;page=0;renderRanking();renderList()}
+   const selectPeriod=key=>{activePeriod=key;periodSelect.value=key;rankScope='period';$('[data-rank-scope]').value='period';rankLimit=10;page=0;renderRanking();renderList()}
    const drawHistory=()=>{
      historyChart?.destroy();historyChart=null
      const months=(merchant?filteredSnapshot():snapshot()).months
@@ -109,6 +107,7 @@ export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, ge
    let editing=null
    const renderRanking=()=>{
      const rows=categoryRows().filter(m=>rankScope==='history'||!activePeriod||monthOf(m)===activePeriod)
+     $('[data-rank-period]').textContent='Ranking: '+(rankScope==='history'||!activePeriod?'Todo el histórico':nombreMes(activePeriod))
      const ranked=merchantRanking(rows,aliases,rankOrder)
      const max=Math.max(1,...ranked.map(g=>rankOrder==='count'?g.count:g.total)),total=sum(rows)
      const node=$('[data-ranking]');node.replaceChildren()
@@ -118,7 +117,7 @@ export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, ge
        const share=total?g.total/total*100:0
        select.innerHTML='<div class="merchant-rank-top"><strong>'+esc(g.name)+'</strong><b>'+fmt(g.total)+'</b></div><div class="merchant-rank-meta"><span>'+g.count+' compras · '+g.days.size+' días · '+g.months.size+' meses</span><span>'+share.toFixed(1)+'%</span></div><div class="merchant-rank-track"><i style="width:'+((rankOrder==='count'?g.count:g.total)/max*100)+'%"></i></div><small>Promedio '+fmt(g.total/g.count)+' · '+[...g.sources].map(([s,n])=>esc(s)+' '+n).join(' / ')+'</small>'
        select.addEventListener('click',()=>{merchant=merchant===g.key?'':g.key;page=0;drawHistory();renderRanking();renderList()})
-       const edit=document.createElement('button');edit.type='button';edit.className='btn-small merchant-edit';edit.textContent='Editar nombre';edit.addEventListener('click',()=>openEditor(g))
+       const edit=document.createElement('button');edit.type='button';edit.className='btn-small merchant-edit';edit.textContent='Editar nombre';edit.disabled=!!aliasError;edit.addEventListener('click',()=>openEditor(g))
        item.append(select,edit);node.append(item)
      })
      if(!ranked.length){const p=document.createElement('p');p.className='empty';p.textContent='Sin comercios registrados en este filtro.';node.append(p)}
@@ -129,16 +128,19 @@ export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, ge
    const openEditor=g=>{
      editing=g;const editor=$('[data-editor]');editor.hidden=false;$('[data-alias]').value=g.name;$('[data-alias-status]').textContent=''
      const variants=$('[data-variants]');variants.replaceChildren()
-     for(const key of g.raw){const lab=document.createElement('label');lab.className='merchant-variant';const check=document.createElement('input');check.type='checkbox';check.checked=true;check.value=key;const span=document.createElement('span');span.textContent=key;lab.append(check,span);variants.append(lab)}
+     for(const key of new Set(movs.filter(m=>esGasto(m)&&merchantGroup(m,aliases)===g.key).map(m=>merchantKey(m.descripcion)))){const lab=document.createElement('label');lab.className='merchant-variant';const check=document.createElement('input');check.type='checkbox';check.checked=true;check.value=key;const span=document.createElement('span');span.textContent=key;lab.append(check,span);variants.append(lab)}
      editor.scrollIntoView({block:'nearest'});$('[data-alias]').focus()
    }
-   const changeAlias=reset=>{
-     if(!editing)return
+   let saving=false
+   const changeAlias=async reset=>{
+     if(!editing||saving||aliasError)return
      const name=$('[data-alias]').value.trim().replace(/\s+/g,' '),keys=[...$('[data-variants]').querySelectorAll('input:checked')].map(x=>x.value)
      if(!keys.length||(!reset&&!name)){$('[data-alias-status]').textContent='Selecciona una variante y un nombre.';return}
-     const next=new Map(aliases);for(const key of keys){if(reset)next.delete(key);else next.set(key,name)}
-     if(!saveAliases(owner,next)){$('[data-alias-status]').textContent='No fue posible guardar el nombre en este navegador.';return}
-     aliases.clear();for(const [k,v] of next)aliases.set(k,v)
+     saving=true;const saveButton=$('[data-save-alias]'),resetButton=$('[data-reset-alias]');saveButton.disabled=true;resetButton.disabled=true
+     $('[data-alias-status]').textContent='Guardando…'
+     try{await writeAliases(owner,keys,reset?null:name)}catch(err){if(request===openSequence)$('[data-alias-status]').textContent='No fue posible guardar en Supabase. Intenta nuevamente.';console.error('Homologación:',err);return}finally{saving=false;saveButton.disabled=false;resetButton.disabled=false}
+     if(request!==openSequence||getOwner?.()!==owner)return
+     for(const key of keys){if(reset)aliases.delete(key);else aliases.set(key,name)}
      merchant='';page=0;editing=null;$('[data-editor]').hidden=true;drawHistory();renderRanking();renderList()
    }
    $('[data-save-alias]').addEventListener('click',()=>changeAlias(false))
