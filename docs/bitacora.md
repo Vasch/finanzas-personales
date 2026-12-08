@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Finanzas 2.0 / ChatGPT (rama de desarrollo)
+
+- Alcance: interfaz y navegación, jerarquía de métricas, distribución de gráficos y formularios responsive. Tema oscuro de tonos petróleo y verde menta.
+- Claude concluyó su primera etapa de sincronización (según Marcos); coordinación documentada en Notion. ChatGPT trabaja en `chatgpt/finanzas-v2` sin editar `app.js`, `gmail-sync/`, ni Supabase.
+- Se conservan los identificadores DOM y los contratos de JavaScript existentes. Se agrega una capa CSS sin dependencias adicionales; validación visual y pruebas de sesión pendientes antes de fusionar.
+- Siguientes pasos: revisión en PC y celular, modo claro con gráficos adaptados, auditoría de indicadores y módulos patrimoniales.
+
 ## 2026-12-08 — Reactivación y automatización
 
 **Problema:** la app no funcionaba. Supabase había pausado el proyecto por inactividad (plan gratis: 7 días sin uso) y no había datos desde el 20/04/2026.
