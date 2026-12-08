@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Clasificación puntual de vestuario
+
+- Se homologaron dos variantes de un comercio de artículos deportivos y se clasificó exclusivamente la compra confirmada por el propietario. Sin regla general nueva de clasificación, dado que vende distintos tipos de productos. Verificación SQL aprobada; sin cambios de código, esquema o montos.
+
+
 ## 2026-12-08 — Homologación de restaurantes confirmados
 
 - Se consolidaron dos comercios confirmados por el propietario en Comer Afuera / Prescindible. Se verificaron las operaciones históricas y se guardaron alias y reglas para las variantes conocidas. Sin cambios de código, esquema ni importes; detalles privados en Notion.
