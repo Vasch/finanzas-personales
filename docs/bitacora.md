@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Accesorios personales
+
+- Se agregó la subcategoría Accesorios personales a Vestuario y cuidado personal. Se clasificó una compra puntual confirmada por el propietario, sin regla general para el comercio multiproducto y sin alterar importes.
+
+
 ## 2026-12-08 — Arriendos digitales de películas
 
 - Se agregó Cine y películas a Ocio y Entretenimiento, se corrigió la clasificación puntual confirmada y se retiró la regla de suscripción incorrecta. Se preservó el comercio homologado y el monto original.
