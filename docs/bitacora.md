@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Nombre de categoría de regalos
+
+- Se renombró la categoría principal a Regalos y celebraciones por preferencia del propietario. Se conserva el identificador, las clasificaciones históricas y los importes. Sin cambios de base de datos.
+
+
 ## 2026-12-08 — Regalos y apoyo familiar
 
 - Nueva categoría principal Regalos y apoyo familiar, con subcategoría Regalos. Clasificación puntual de una compra confirmada por el propietario y homologación de su comercio sin aplicar reglas generales a compras multiproducto. Reembolso pendiente de conciliación: no se crea un movimiento sin fecha o evidencia bancaria. No se modificaron importes.
