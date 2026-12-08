@@ -2,12 +2,9 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
-## 2026-12-08 — Ranking de comercios / ChatGPT
+## 2026-12-08 (7) — Movimientos con mamá
 
-- El explorador permite ordenar por frecuencia o monto, ver total, ticket medio, días/meses con compras y medios de pago; seleccionar comercio filtra histórico y movimientos.
-- Homologación manual y reversible por descripción normalizada conservadora. Los alias se guardan por usuario en localStorage, sin modificar registros ni el diccionario de clasificación. Pendiente sincronización multi-dispositivo, previa coordinación con Claude.
-- Validación de cálculos con datos ficticios y sintaxis JS. Sin cambios de base de datos, Gmail ni categorías.
-
+Corrección pedida por Marcos: los traspasos con su mamá (Gubitza) no son gastos compartidos. Lo que él le paga (cosas suyas que ella compró con su tarjeta o promociones) → `Compras vía mamá` · Prescindible (13 mov., $173.950). Lo que ella le devuelve (algo que él compró para ella, ej. una polera) → `Reembolso mamá`: la app lo resta del gasto en vez de contarlo como ingreso (9 mov., $230.790). Los 2 traspasos grandes de abril 2025 (préstamo de ida y vuelta) se mantienen como movimiento interno.
 
 ## 2026-12-08 (6) — Clasificación de comercios frecuentes
 
