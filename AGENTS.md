@@ -36,6 +36,13 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 
 `tipo` ∈ `Necesario`, `Prescindible`, `Ingreso`, `Movimiento interno` (traspasos entre cuentas propias, ej. Mercado Pago), `Excluir` (pagos de tarjeta: el gasto ya se cuenta en cada compra), `Sin clasificar`.
 
+## Contrato de interfaz (obligatorio)
+
+- Antes de cada cambio, actualizar la copia local con el último `main`; aplicar parches pequeños, nunca reemplazar `app.js` completo con una versión anterior.
+- Mantener `category-explorer.js`, import de `mountCategoryExplorer` y `closeCategoryExplorer`, adaptadores `loadMerchantAliases` y `writeMerchantAliases` y llamada en `renderChartCategoria`. El ranking sigue el período seleccionado; la tabla `comercios_homologados` guarda alias privados con RLS. No volver a usar localStorage para las homologaciones.
+- Ejecutar `node scripts/check-ui.mjs` antes de cualquier publicación. Si falla, recuperar la integración desde el último commit que la contiene y revisar el diff. No publicar cambios que eliminen funcionalidades del otro agente.
+- Registrar cambios en Git y Notion. Usar ramas independientes y revisar los cambios de la otra IA antes de integrarlos.
+
 ## Reglas que no hay que romper
 
 - **Paginación:** Supabase devuelve máx. 1000 filas; usar `traerTodo()` en `app.js`.

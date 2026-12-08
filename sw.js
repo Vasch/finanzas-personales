@@ -1,29 +1,24 @@
-const CACHE = 'finanzas-v1'
-
-self.addEventListener('install', (e) => {
-  self.skipWaiting()
-})
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(clients.claim())
-})
-
-self.addEventListener('fetch', (e) => {
-  // Solo manejar requests GET de nuestro dominio
-  if (e.request.method !== 'GET') return
-  if (!e.request.url.startsWith(self.location.origin)) return
-  
-  e.respondWith(
-    fetch(e.request)
-      .then(response => {
-        // Guardar en caché solo los archivos estáticos de la app
-        const url = e.request.url
-        if (url.endsWith('.html') || url.endsWith('.css') || url.endsWith('.js') || url.endsWith('.json') || url.endsWith('.png')) {
-          const clone = response.clone()
-          caches.open(CACHE).then(cache => cache.put(e.request, clone))
-        }
-        return response
-      })
-      .catch(() => caches.match(e.request))
-  )
+const CACHE = 'finanzas-ui-v9'
+self.addEventListener('install', e => e.waitUntil(self.skipWaiting()))
+self.addEventListener('activate', e => e.waitUntil((async()=>{
+ for(const key of await caches.keys()) if(key.startsWith('finanzas-')&&key!==CACHE) await caches.delete(key)
+ await clients.claim()
+})()))
+self.addEventListener('fetch', e=>{
+ const url=new URL(e.request.url)
+ if(e.request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(new URL(self.registration.scope).pathname))return
+ const relative=url.pathname.slice(new URL(self.registration.scope).pathname.length)
+ const allowed=/^(?:index\.html|app\.js|radar\.js|category-explorer\.js|styles\.css|manifest\.json|icon(?:-blue)?-(?:192|512)\.png)$/.test(relative)||relative===''
+ if(!allowed)return
+ e.respondWith((async()=>{
+  try{
+   const response=await fetch(e.request,{cache:'no-cache'})
+   if(response.ok){try{const c=await caches.open(CACHE);await c.put(e.request,response.clone())}catch{}}
+   return response
+  }catch(error){
+   const cached=await caches.match(e.request,{cacheName:CACHE})
+   if(cached)return cached
+   throw error
+  }
+ })())
 })

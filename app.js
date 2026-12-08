@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
+import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=4'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -611,10 +612,28 @@ function renderChartMensual(movs) {
   })
 }
 
+async function loadMerchantAliases(owner) {
+  if (!owner || owner !== state.userId) throw Error('Sesión no disponible')
+  const aliases = new Map()
+  for (let from=0;;from+=1000) {
+    const {data,error}=await sb.from('comercios_homologados').select('descripcion_normalizada,nombre_homologado').eq('user_id',owner).order('descripcion_normalizada').range(from,from+999)
+    if(error)throw error
+    for(const row of data)aliases.set(row.descripcion_normalizada,row.nombre_homologado)
+    if(data.length<1000)break
+  }
+  return aliases
+}
+async function writeMerchantAliases(owner,keys,name) {
+  if (!owner || owner !== state.userId) throw Error('Sesión no disponible')
+  const table=sb.from('comercios_homologados')
+  const {error}=name===null?await table.delete().eq('user_id',owner).in('descripcion_normalizada',keys):await table.upsert(keys.map(key=>({user_id:owner,descripcion_normalizada:key,nombre_homologado:name})),{onConflict:'user_id,descripcion_normalizada'})
+  if(error)throw error
+}
+
 function renderChartCategoria(movs) {
-  const byCat = {}
-  movs.forEach(m => { if (esGasto(m)) byCat[m.categoria] = (byCat[m.categoria] || 0) + m.cargo })
-  const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1])
+  const byCat = new Map()
+  movs.forEach(m=>{if(esGasto(m)){const key=String(m.categoria||'Sin clasificar');byCat.set(key,(byCat.get(key)||0)+Number(m.cargo))}})
+  const sorted=[...byCat.entries()].sort((a,b)=>b[1]-a[1])
   const colors = ['#a78bfa','#7dd3fc','#fbbf60','#f87171','#6ee7a8','#f0997b','#d4537e','#5dcaa5','#97c459','#ef9f27','#AFA9EC','#85B7EB','#F5C4B3','#B5D4F4','#C0DD97']
   document.getElementById('chart-cat').parentElement.style.height = Math.max(280, sorted.length * 36 + 40) + 'px'
   if (state.charts.cat) state.charts.cat.destroy()
@@ -638,6 +657,7 @@ function renderChartCategoria(movs) {
       }
     }
   })
+  mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,getOwner:()=>state.userId,loadAliases:loadMerchantAliases,writeAliases:writeMerchantAliases,esGasto,fmt,fmtK,nombreMes,esc})
 }
 
 function renderChartIngresos(movs) {
@@ -1032,7 +1052,7 @@ async function checkAuth() {
   }
 }
 
-sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { state.userId = null; state.movs = []; mostrarLogin(true) } })
+sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { closeCategoryExplorer(); state.userId = null; state.movs = []; mostrarLogin(true) } })
 
 document.getElementById('login-btn').addEventListener('click', async () => {
   const email = document.getElementById('login-email').value.trim()

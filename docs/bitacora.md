@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Reparación de regresión y control de versiones UI
+
+- Restaurados los adaptadores de homologación y montaje del explorador que desaparecieron en cambios posteriores de datos. No se reemplaza la lógica de importación ni se alteran registros.
+- Revisión de caché PWA: versión nueva de assets, SW revalida con red y limpia cachés anteriores de la aplicación. Se añade `scripts/check-ui.mjs` para comprobar integración y agrupación mensual antes de publicar. Pendiente verificación en sesión autenticada.
+
+
 ## 2026-12-08 (8) — Categorías genéricas
 
 `Compras vía mamá` → `Compras vía terceros` y `Reembolso mamá` → `Reembolsos`, para usarlas con cualquier persona (pedido de Marcos).

@@ -1,0 +1,14 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const read = p => readFileSync(new URL('../'+p, import.meta.url),'utf8');
+const app=read('app.js'), mod=read('category-explorer.js'), html=read('index.html'), schema=read('schema.sql');
+for(const token of ['import { mountCategoryExplorer, closeCategoryExplorer }','async function loadMerchantAliases','async function writeMerchantAliases','mountCategoryExplorer({chart:state.charts.cat','loadAliases:loadMerchantAliases','writeAliases:writeMerchantAliases','closeCategoryExplorer(); state.userId']) assert.ok(app.includes(token),'Regresión en app.js: '+token);
+assert.ok(html.includes('id="chart-cat"'),'Falta gráfico de categorías');
+assert.ok(mod.includes("rankScope='period'"),'Ranking no sigue el período');
+assert.ok(schema.includes('public.comercios_homologados'),'Falta tabla en esquema');
+const {merchantRanking,categorySnapshot}=await import('data:text/javascript;base64,'+Buffer.from(mod).toString('base64'));
+const rows=[{descripcion:'PAGO: A',fecha:'2026-11-01',cargo:100,categoria:'X',fuente:'TC'},{descripcion:'A LOCAL',fecha:'2026-11-02',cargo:200,categoria:'X',fuente:'Débito'},{descripcion:'A',fecha:'2026-10-01',cargo:500,categoria:'X',fuente:'TC'}];
+const aliases=new Map([['A','Comercio'],['A LOCAL','Comercio']]);
+const selected=categorySnapshot(rows,'X','2026-11',m=>m.cargo>0);const rank=merchantRanking(selected.rows,aliases);
+assert.equal(rank.length,1);assert.equal(rank[0].count,2);assert.equal(rank[0].total,300);
+console.log('OK: contratos de explorador y homologación mensual');
