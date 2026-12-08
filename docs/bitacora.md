@@ -2,6 +2,10 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 (5) — Giros como efectivo
+
+Los giros en cajero (`GIRO CAJERO AUTOMATICO`) estaban en el diccionario como "Movilidad". Se cambió la regla a categoría **Efectivo** (tipo Necesario) y se reclasificaron 60 giros ($1.505.000). Los 2 giros que Marcos había marcado a mano como "Vacaciones" se mantuvieron.
+
 ## 2026-12-08 (4) — Finiquito Colbún
 
 El pago del 11/02/2026 por $18.778.527 (finiquito de Colbún antes de pasar a Optium) estaba como "Sueldo: Colbun". Se reclasificó como `Finiquito: Colbun`. La app muestra los finiquitos e indemnizaciones como "Ingresos únicos": cuentan en el neto pero no en la tasa de ahorro, y en el gráfico mensual van en otro color.
