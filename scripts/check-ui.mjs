@@ -29,3 +29,13 @@ const rankingFixture=[{descripcion:'A',cargo:1,fecha:'2026-11-01'},{descripcion:
 assert.equal(merchantRanking(rankingFixture)[0].name,'B');
 assert.equal(merchantRanking(rankingFixture,new Map(),'count')[0].name,'A');
 assert.ok(mod.includes("rankOrder='total'"));
+
+// Composición mensual: incluye todos los comercios, no solo los diez del ranking.
+const {merchantComposition}=await import('data:text/javascript;base64,'+Buffer.from(mod).toString('base64'));
+const compRows=[...rows,{descripcion:'B',fecha:'2026-11-02',cargo:100,categoria:'X',fuente:'TC'},{descripcion:'B',fecha:'2026-11-02',cargo:999,categoria:'Y',fuente:'TC'},{descripcion:'Ingreso',fecha:'2026-11-02',cargo:900,categoria:'X',tipo:'Ingreso'}];
+const comp=merchantComposition(compRows,'X','2026-11',m=>m.cargo>0&&m.tipo!=='Ingreso',aliases);
+assert.equal(comp.total,400);assert.equal(comp.groups.length,2);assert.equal(comp.groups[0].share,75);assert.equal(comp.groups[1].share,25);
+assert.equal(merchantComposition(compRows,'X','2026-10',m=>m.cargo>0,aliases).total,500);
+assert.equal(merchantComposition(compRows,'X','2026-12',m=>m.cargo>0,aliases).groups.length,0);
+assert.ok(mod.includes("compositionPeriod.value=key"));assert.ok(mod.includes("renderComposition()"));
+console.log('OK: composición mensual y participación por comercio');

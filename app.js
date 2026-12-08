@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
-import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=5'
+import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=6'
 import { summarize, renderOverview } from './overview.js?v=1'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
