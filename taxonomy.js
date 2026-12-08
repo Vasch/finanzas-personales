@@ -50,3 +50,23 @@ export function renderHierarchy(root,data,{fmt,esc,periodLabel,openLeaf,selected
  root.querySelectorAll('[data-tax]').forEach(b=>b.addEventListener('click',()=>onSelect(b.dataset.tax===selected?'':b.dataset.tax)));
  root.querySelectorAll('[data-leaf]').forEach(b=>b.addEventListener('click',()=>openLeaf(visible.children[Number(b.dataset.leaf)].key)));
 }
+
+
+// Escenario exclusivamente sobre gastos prescindibles ordinarios; no predice ahorro real.
+export function opportunitySnapshot(movs,period,h){
+ const rows=movs.filter(m=>!period||String(m.fecha).startsWith(period));
+ const eligible=m=>h.esGasto(m)&&!h.esExtra(m)&&m.tipo==='Prescindible';
+ const groups=groupExpenses(rows,eligible);
+ const gross=groupExpenses(rows,m=>h.esGasto(m)&&!h.esExtra(m)).total;
+ return {total:groups.total,groups:groups.items,normalGross:gross,period};
+}
+let reduction=20;
+export function renderOpportunity(root,movs,period,h,{fmt,esc,nombreMes,onCategory}){
+ if(!root)return;
+ const a=opportunitySnapshot(movs,period,h),pct=v=>a.total?v/a.total*100:0;
+ const name=period?nombreMes(period):'Todo el histórico';
+ root.innerHTML='<div class="op-head"><div><p class="eyebrow">PLANIFICACIÓN / GASTO AJUSTABLE</p><h3>¿Dónde puedes reducir gastos?</h3><p class="hint">'+esc(name)+' · gastos prescindibles ordinarios registrados</p></div><div class="op-total"><small>Base ajustable</small><strong>'+fmt(a.total)+'</strong><small>'+(a.normalGross?(a.total/a.normalGross*100).toLocaleString('es-CL',{maximumFractionDigits:1})+'% del gasto ordinario bruto':'Sin gasto ordinario registrado')+'</small></div></div>'+(a.total?'<div class="op-layout"><div class="op-sim"><div class="op-label"><label for="op-reduction">Reducción simulada</label><strong data-op-pct>'+reduction+'%</strong></div><input id="op-reduction" type="range" min="0" max="50" step="5" value="'+reduction+'" aria-label="Porcentaje de reducción simulada"><div class="op-ticks"><span>0%</span><span>25%</span><span>50%</span></div><small>Gasto que dejarías de realizar en el período</small><b data-op-result>'+fmt(Math.round(a.total*reduction/100))+'</b><p class="hint">Escenario hipotético, no presupuesto ni ahorro garantizado. No incluye extraordinarios o gastos sin clasificar por tipo.</p></div><div class="op-rank"><h4>¿En qué categorías?</h4>'+a.groups.slice(0,5).map(g=>'<button type="button" class="op-category" data-op-cat="'+g.id+'" style="--op-color:'+g.color+'"><span>'+iconFor(g)+'<b>'+esc(g.name)+'</b></span><strong>'+fmt(g.total)+'</strong><i style="width:'+pct(g.total)+'%"></i></button>').join('')+'<p class="hint">Selecciona una categoría para explorar sus gastos.</p></div></div>':'<p class="hint">Todavía no hay gastos prescindibles ordinarios en el filtro. Los gastos sin clasificar no se consideran ajustables automáticamente.</p>');
+ const input=root.querySelector('#op-reduction');
+ input?.addEventListener('input',()=>{reduction=Number(input.value);root.querySelector('[data-op-pct]').textContent=reduction+'%';root.querySelector('[data-op-result]').textContent=fmt(Math.round(a.total*reduction/100))});
+ root.querySelectorAll('[data-op-cat]').forEach(b=>b.addEventListener('click',()=>onCategory(b.dataset.opCat)));
+}

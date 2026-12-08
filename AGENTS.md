@@ -38,6 +38,8 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 
 ## Contrato de interfaz (obligatorio)
 
+- Preservar `renderOpportunity` y `opportunitySnapshot`: simulación local de reducción de egresos ordinarios prescindibles, sin modificar movimientos; el ranking enlaza a la categoría principal. Navegación móvil sin desplazamiento horizontal.
+
 - UX analítica: preservar renderTrend en overview.js y su montaje #trend-insights, selector 6/12/todo y selección de mes; separa extraordinarios del flujo habitual. Preservar typeMix/mixMarkup, acumulación por tipo en groupExpenses, composición del explorador y renderChartTipo por categoría enfocada. No alterar clasificaciones ni persistencia desde estos componentes.
 
 - Jerarquía: `taxonomy.js` define categorías principales derivadas de la categoría existente (subcategoría). No renombrar los valores de DB ni modificar importadores/presupuestos por esta jerarquía; nuevos valores no reconocidos van a Otros / por revisar. Conservar `groupExpenses`, `renderHierarchy`, filtro `f-group` y `mountCategoryExplorer` que devuelve `{open}` para abrir la subcategoría desde el mapa. Green pertenece a Ocio y Entretenimiento; Regalos pertenece a Regalos y celebraciones. No convertir devoluciones de gastos en ingresos ordinarios ni inventar transacciones bancarias.

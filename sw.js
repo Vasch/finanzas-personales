@@ -1,4 +1,4 @@
-const CACHE = 'finanzas-studio-v9'
+const CACHE = 'finanzas-studio-v10'
 self.addEventListener('install', e => e.waitUntil(self.skipWaiting()))
 self.addEventListener('activate', e => e.waitUntil((async()=>{
  for(const key of await caches.keys()) if(key.startsWith('finanzas-')&&key!==CACHE) await caches.delete(key)

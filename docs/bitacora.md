@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Simulador de ajuste y navegación móvil
+
+- Simulación de reducción porcentual sobre gastos prescindibles ordinarios del período, con ranking de categorías enlazado al explorador. Sin persistencia ni proyección de ahorro garantizado. Navegación móvil de cuatro pestañas visibles y gráficos redundantes bajo detalle desplegable. Meses sin registros no seleccionables. Sin cambios de base de datos.
+
+
 ## 2026-12-08 — UX analítica de flujo y gasto ajustable
 
 - Nueva vista de flujo habitual con escala común, meses seleccionables, rango 6/12/todo, resultado mensual medio de meses con evidencia básica y eventos extraordinarios separados. Conserva gráfico total desplegable. No confundir resultado habitual con saldo o patrimonio.

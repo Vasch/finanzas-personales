@@ -54,3 +54,6 @@ const ts2=trendSnapshot(fixture,h,'2026-12',6);
 assert.equal(ts2.reference.length,1);assert.equal(ts2.average,650);
 assert.ok(html.includes('id="trend-insights"'));assert.ok(app.includes('renderTrend('));assert.ok(mod.includes('mixMarkup(typeMix(s.rows),fmt)'));
 console.log('OK: tipos por categoría y flujo habitual sin mes en curso');
+
+const {opportunitySnapshot}=await import('data:text/javascript;base64,'+Buffer.from(read('taxonomy.js')).toString('base64'));
+const op=opportunitySnapshot([{fecha:'2026-11-01',cargo:100,tipo:'Prescindible',categoria:'Videojuegos'},{fecha:'2026-11-01',cargo:1000000,tipo:'Prescindible',categoria:'Videojuegos'},{fecha:'2026-11-01',cargo:200,tipo:'Necesario',categoria:'Mercadería'},{fecha:'2026-10-01',cargo:50,tipo:'Prescindible',categoria:'Videojuegos'}],'2026-11',h);assert.equal(op.total,100);assert.equal(op.normalGross,300);assert.ok(html.includes('id="opportunity-panel"'));console.log('OK: escenario de gasto prescindible ordinario por período');

@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=8'
-import { summarize, renderOverview, renderTrend } from './overview.js?v=2'
-import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy, typeMix, mixMarkup } from './taxonomy.js?v=6'
+import { summarize, renderOverview, renderTrend } from './overview.js?v=3'
+import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy, typeMix, mixMarkup, renderOpportunity } from './taxonomy.js?v=7'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -533,8 +533,9 @@ function renderInicio() {
   document.getElementById('metrics-inicio').innerHTML=[['Transferencias propias netas',fmt(transfers)],['Tasa de ahorro de flujo registrado',savings],['Reembolsos',fmt(a.refunds)],['Ingresos únicos',fmt(a.unique)]].map(([l,v])=>'<div class="metric"><div class="metric-label">'+l+'</div><div class="metric-value neutral">'+v+'</div></div>').join('')
   renderInsights()
   renderChartMensual(state.movs)
-  renderTrend(document.getElementById('trend-insights'),state.movs,{esGasto,esExtra,esIngresoNormal,esIngresoExtra,esReembolso,montoIngreso},{fmt,esc,nombreMes,selected:state.mesSeleccionado,nowMonth:new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santiago',year:'numeric',month:'2-digit'}).format(new Date()),onMonth:key=>{state.mesSeleccionado=key;renderInicio();document.getElementById('f-mes-inicio').scrollIntoView({behavior:'smooth',block:'center'})}})
+  renderTrend(document.getElementById('trend-insights'),state.movs,{esGasto,esExtra,esIngresoNormal,esIngresoExtra,esReembolso,montoIngreso},{fmt,esc,nombreMes,selected:state.mesSeleccionado,nowMonth:mesLocal(),onMonth:key=>{state.mesSeleccionado=key;renderInicio();document.getElementById('f-mes-inicio').scrollIntoView({behavior:'smooth',block:'center'})}})
   renderChartCategoria(movs)
+  renderOpportunity(document.getElementById('opportunity-panel'),state.movs,state.mesSeleccionado,{esGasto,esExtra},{fmt,esc,nombreMes,onCategory:id=>{state.categoryFocus=id;renderChartCategoria(movs);document.querySelector('.tax-detail')?.scrollIntoView({behavior:'smooth',block:'start'})}})
   renderChartIngresos(movs)
   renderChartInterno(movs)
   renderTopMovs(movs)
