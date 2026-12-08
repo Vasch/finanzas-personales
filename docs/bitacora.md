@@ -12,7 +12,7 @@ Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 - Base de datos: columnas nuevas en `movimientos` (`origen`, `ref`, `moneda`, `monto_original`), `user_id` con default `auth.uid()` en todas las tablas, índices `idx_movs_user_fecha` e `idx_movs_ref`.
 - 26 duplicados borrados; respaldados en `movimientos_duplicados_respaldo`. Si el duplicado tenía categoría y el original no, se copió la categoría.
 - `app.js`: paginación, `parseMonto`, deduplicación sin distinguir mayúsculas, inserción en lotes, lector de cartola PDF (pdf.js, valida contra el saldo), deduplicación contra correos, resumen con proyección / alzas por categoría / gastos fijos / extraordinarios, botón "Aplicar diccionario", cerrar sesión, recuperar contraseña, manejo de errores, escape de HTML.
-- `gmail-sync/Code.gs`: Apps Script que lee los avisos del Banco de Chile y los inserta cada 30 min. Probado con correos reales. Mantiene activo Supabase.
+- `gmail-sync/Code.gs`: Apps Script que lee los avisos del Banco de Chile y los inserta cada 30 min. Probado con correos reales. Mantiene activo Supabase. La primera versión superó el límite de 6 min de Google (el servicio del dólar no respondía); la versión actual guarda el avance a los 4,5 min y sigue en la próxima ejecución, y consulta el dólar una vez por año.
 - Documentación: `AGENTS.md`, esta bitácora, README y página en Notion.
 
 **Decisiones:**
@@ -22,9 +22,10 @@ Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
 ## Pendientes
 
-- [ ] Instalar el script en Apps Script: falta pegar `SUPABASE_SECRET_KEY` y autorizar Gmail (lo hace Marcos).
+- [x] Script instalado en Apps Script ("Finanzas sync"), disparador cada 30 min. Primera carga: 1.185 movimientos (21/04 – 07/12/2026).
 - [ ] Subir las cartolas PDF de mayo a noviembre 2026 para completar sueldos y cargos automáticos.
-- [ ] Clasificar los ~470 "Sin clasificar" (la mayoría Mercado Pago y traspasos a personas).
+- [ ] Clasificar los "Sin clasificar" (~470 antiguos + ~950 de correos: Uber Eats, Express Providencia, Red Movilidad, Mercado Pago...).
+- [ ] Dólar: mindicador.cl no responde desde Apps Script; hoy se usa $950 de respaldo para 84 compras en USD.
 - [ ] Idea: leer también la cartola PDF desde Gmail de forma automática (Edge Function de Supabase con pdf.js).
 - [ ] Idea: respaldo mensual de los movimientos a Google Drive (CSV).
 - [ ] Borrar `movimientos_duplicados_respaldo` cuando ya no haga falta.
