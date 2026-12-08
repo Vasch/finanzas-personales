@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Ranking de comercios / ChatGPT
+
+- El explorador permite ordenar por frecuencia o monto, ver total, ticket medio, días/meses con compras y medios de pago; seleccionar comercio filtra histórico y movimientos.
+- Homologación manual y reversible por descripción normalizada conservadora. Los alias se guardan por usuario en localStorage, sin modificar registros ni el diccionario de clasificación. Pendiente sincronización multi-dispositivo, previa coordinación con Claude.
+- Validación de cálculos con datos ficticios y sintaxis JS. Sin cambios de base de datos, Gmail ni categorías.
+
+
 ## 2026-12-08 (6) — Clasificación de comercios frecuentes
 
 Reglas nuevas en el diccionario, aplicadas a 275 movimientos: `RED MOVILIDAD` → Movilidad · `BARBARROJA` → Green · `COLLECTOR CENTER` → TCG / Juegos de Mesa · `SB 642`, `SB 725`, `SB 460` (Salcobrand) → Salud · `GOOGLE YOUTUBE` → Suscripciones · `TRASPASO A:GUBITZA` (mamá: compras con su tarjeta o promociones) → Gastos Compartidos · `TRASPASO A:ESTEBAN CASTRO` (compañero de trabajo que le compra comida) → Comer Afuera.

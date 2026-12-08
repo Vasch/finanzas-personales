@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
-import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=1'
+import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=2'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -633,7 +633,7 @@ function renderChartCategoria(movs) {
       }
     }
   })
-  mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,esGasto,fmt,fmtK,nombreMes,esc})
+  mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,getOwner:()=>state.userId,esGasto,fmt,fmtK,nombreMes,esc})
 }
 
 function renderChartIngresos(movs) {

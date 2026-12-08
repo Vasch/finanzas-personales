@@ -20,11 +20,36 @@ export function categorySnapshot(movs,category,period,esGasto) {
  const total=sum(rows),all=sum(scope)
  return {rows,total,count:rows.length,average:rows.length?total/rows.length:0,share:all>0?total/all*100:0,months}
 }
+
+// Normalización conservadora: no elimina sucursales, números ni nombres legales.
+export const merchantKey = value => String(value||'Sin descripción').normalize('NFKC').trim().replace(/^PAGO\s*:\s*/i,'').replace(/\s+/g,' ').toLocaleUpperCase('es-CL')||'SIN DESCRIPCIÓN'
+const prettyMerchant = key => key.toLocaleLowerCase('es-CL').replace(/(^|[\s/.-])(\p{L})/gu,(_,a,b)=>a+b.toLocaleUpperCase('es-CL')).replace(/\bSpa\b/g,'SpA')
+export const merchantName = (m,aliases) => aliases.get(merchantKey(m.descripcion))||prettyMerchant(merchantKey(m.descripcion))
+export const merchantGroup = (m,aliases) => merchantName(m,aliases).normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleUpperCase('es-CL')
+export function merchantRanking(rows,aliases=new Map(),order='count'){
+ const groups=new Map()
+ for(const m of rows){
+   const key=merchantGroup(m,aliases),name=merchantName(m,aliases)
+   const g=groups.get(key)||{key,name,count:0,total:0,days:new Set(),months:new Set(),raw:new Set(),sources:new Map()}
+   g.count++;g.total+=Number(m.cargo)||0;g.days.add(String(m.fecha));g.months.add(monthOf(m));g.raw.add(merchantKey(m.descripcion))
+   const src=String(m.fuente||'Sin fuente');g.sources.set(src,(g.sources.get(src)||0)+1);groups.set(key,g)
+ }
+ return [...groups.values()].sort((a,b)=>order==='total'?b.total-a.total||b.count-a.count:b.count-a.count||b.total-a.total||a.name.localeCompare(b.name,'es-CL'))
+}
+function readAliases(owner){
+ if(!owner)return new Map()
+ try{const data=JSON.parse(localStorage.getItem('finance-merchant-alias-v1:'+owner)||'[]');return new Map(Array.isArray(data)?data.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string'):[])}catch{return new Map()}
+}
+function saveAliases(owner,aliases){
+ if(!owner)return false
+ try{localStorage.setItem('finance-merchant-alias-v1:'+owner,JSON.stringify([...aliases]));return true}catch{return false}
+}
+
 let dialog=null,historyChart=null,returnFocus=null
 export function closeCategoryExplorer(){
  if(dialog?.open)dialog.close()
 }
-export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, esGasto, fmt, fmtK, nombreMes, esc}) {
+export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, getOwner, esGasto, fmt, fmtK, nombreMes, esc}) {
  const canvas=chart.canvas,wrap=canvas.parentElement
  let controls=wrap.previousElementSibling
  if(!controls?.classList.contains('category-explorer-controls')){
@@ -40,7 +65,8 @@ export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, es
  const open=name=>{
    if(typeof name!=='string')return
    const movs=getMovs(),selected=getPeriod()||''
-   let activePeriod=selected,page=0,range='12',historyRange=[]
+   let activePeriod=selected,page=0,range='12',historyRange=[],source='',merchant='',rankOrder='count',rankScope='history',rankLimit=10
+   const owner=getOwner?.(),aliases=readAliases(owner)
    const pageSize=20
    returnFocus=document.activeElement
    if(!dialog){
@@ -50,38 +76,87 @@ export function mountCategoryExplorer({chart, categories, getMovs, getPeriod, es
    }
    if(historyChart){historyChart.destroy();historyChart=null}
    dialog.setAttribute('aria-labelledby','category-detail-title')
-   dialog.innerHTML='<div class="category-dialog-body"><div class="category-detail-header"><div><p class="eyebrow">EXPLORADOR / EGRESOS</p><h2 id="category-detail-title">'+esc(name)+'</h2><p class="hint">Histórico registrado y detalle de operaciones.</p></div><button type="button" class="btn-small" data-close autofocus aria-label="Cerrar detalle">Cerrar ×</button></div><div class="category-detail-metrics" data-metrics></div><div class="category-history-header"><div><h3>Evolución mensual</h3><p class="hint">Haz clic en un mes para filtrar los movimientos.</p></div><select data-range aria-label="Rango histórico"><option value="12">12 meses</option><option value="24">24 meses</option><option value="all">Todo el histórico</option></select></div><div class="category-history-chart"><canvas data-history aria-label="Histórico mensual de la categoría" role="img"></canvas></div><p class="hint">Los meses sin registros se muestran sin barra; un monto cero no garantiza cobertura completa.</p><div class="category-detail-header category-list-header"><div><h3>Movimientos</h3><p class="hint" data-list-count></p></div><select data-period aria-label="Mes de movimientos"></select></div><div data-list class="category-detail-list"></div><div class="category-pagination"><button type="button" class="btn-small" data-prev>Anterior</button><span data-page></span><button type="button" class="btn-small" data-next>Siguiente</button></div></div>'
+   dialog.innerHTML='<div class="category-dialog-body"><div class="category-detail-header"><div><p class="eyebrow">EXPLORADOR / EGRESOS</p><h2 id="category-detail-title">'+esc(name)+'</h2><p class="hint">Histórico registrado y detalle de operaciones.</p></div><button type="button" class="btn-small" data-close autofocus aria-label="Cerrar detalle">Cerrar ×</button></div><div class="category-detail-metrics" data-metrics></div><div class="category-history-header"><div><h3>Evolución mensual</h3><p class="hint">Haz clic en un mes para filtrar los movimientos.</p></div><select data-range aria-label="Rango histórico"><option value="12">12 meses</option><option value="24">24 meses</option><option value="all">Todo el histórico</option></select></div><div class="category-history-chart"><canvas data-history aria-label="Histórico mensual de la categoría" role="img"></canvas></div><p class="hint">Los meses sin registros se muestran sin barra; un monto cero no garantiza cobertura completa.</p><section class="merchant-analysis"><div class="category-history-header"><div><h3>¿Dónde compras con más frecuencia?</h3><p class="hint">Agrupación por comercio y medio de pago. Las variantes se pueden homologar manualmente.</p></div><select data-rank-order aria-label="Orden de comercios"><option value="count">Más compras</option><option value="total">Mayor gasto</option></select></div><div class="merchant-filters"><label>Período del ranking<select data-rank-scope><option value="history">Todo el histórico</option><option value="period">Mes seleccionado</option></select></label><label>Medio de pago<select data-source aria-label="Medio de pago"></select></label></div><div data-ranking></div><button type="button" class="btn-small" data-more>Ver más comercios</button><div class="merchant-editor" data-editor hidden><p class="hint">Nombre homologado para las variantes de descripción seleccionadas. Solo en este navegador; no modifica cartolas.</p><label>Nombre del comercio<input data-alias maxlength="100" type="text" placeholder="Ej. La Tinaja"></label><div data-variants></div><div class="merchant-actions"><button type="button" class="btn-small" data-save-alias>Guardar nombre</button><button type="button" class="btn-small" data-reset-alias>Restaurar originales</button><button type="button" class="btn-small" data-cancel-alias>Cancelar</button></div><p data-alias-status class="hint" role="status"></p></div></section><div class="category-detail-header category-list-header"><div><h3>Movimientos</h3><p class="hint" data-list-count></p></div><select data-period aria-label="Mes de movimientos"></select></div><div class="merchant-selection" data-merchant-selection hidden><span data-merchant-label></span><button type="button" class="btn-small" data-clear-merchant>Ver todos ×</button></div><div data-list class="category-detail-list"></div><div class="category-pagination"><button type="button" class="btn-small" data-prev>Anterior</button><span data-page></span><button type="button" class="btn-small" data-next>Siguiente</button></div></div>'
    const $=s=>dialog.querySelector(s)
-   const snapshot=()=>categorySnapshot(movs,name,activePeriod,esGasto)
+   const sourceMovs=()=>movs.filter(m=>!source||String(m.fuente||'Sin fuente')===source)
+   const categoryRows=()=>sourceMovs().filter(m=>esGasto(m)&&categoryOf(m)===name)
+   const snapshot=()=>categorySnapshot(sourceMovs(),name,activePeriod,esGasto)
+   const filteredSnapshot=()=>categorySnapshot(sourceMovs(),name,activePeriod,m=>esGasto(m)&&(!merchant||merchantGroup(m,aliases)===merchant))
+   const sourceSelect=$('[data-source]');for(const s of ['',...new Set(movs.filter(m=>esGasto(m)&&categoryOf(m)===name).map(m=>String(m.fuente||'Sin fuente')))]){const o=document.createElement('option');o.value=s;o.textContent=s||'Todos los medios';sourceSelect.append(o)}
    const periodSelect=$('[data-period]')
    const allOption=document.createElement('option');allOption.value='';allOption.textContent='Todos los meses';periodSelect.append(allOption)
    for(const {key} of [...snapshot().months].reverse()){const opt=document.createElement('option');opt.value=key;opt.textContent=nombreMes(key);periodSelect.append(opt)}
    periodSelect.value=activePeriod
    const renderList=()=>{
-     const s=snapshot(),pages=Math.max(1,Math.ceil(s.count/pageSize));page=Math.max(0,Math.min(page,pages-1))
-     $('[data-metrics]').innerHTML=[['Total registrado',fmt(s.total)],['Operaciones',String(s.count)],['Promedio por operación',fmt(s.average)],['% de egresos del período',s.share.toFixed(1)+'%']].map(([label,value])=>'<div><small>'+label+'</small><strong>'+value+'</strong></div>').join('')
+     const all=snapshot(),s=merchant?filteredSnapshot():all,pages=Math.max(1,Math.ceil(s.count/pageSize));page=Math.max(0,Math.min(page,pages-1))
+     $('[data-metrics]').innerHTML=[['Total registrado',fmt(s.total)],['Operaciones',String(s.count)],['Promedio por operación',fmt(s.average)],[merchant?'% de categoría':'% de egresos del período',(merchant?(all.total?s.total/all.total*100:0):s.share).toFixed(1)+'%']].map(([label,value])=>'<div><small>'+label+'</small><strong>'+value+'</strong></div>').join('')
      $('[data-list-count]').textContent=(activePeriod?nombreMes(activePeriod):'Todo el histórico')+' · '+s.count+' egresos'
-     $('[data-list]').innerHTML=s.rows.slice(page*pageSize,(page+1)*pageSize).map(m=>'<div class="category-detail-row"><time>'+esc(String(m.fecha).split('-').reverse().join('/'))+'</time><div><strong>'+esc(m.descripcion||'Sin descripción')+'</strong><small>'+esc(m.fuente||'Sin fuente')+' · '+esc(m.tipo||'Sin clasificar')+'</small></div><b>'+fmt(m.cargo)+'</b></div>').join('')||'<p class="empty">No hay egresos registrados en este período.</p>'
+     $('[data-list]').innerHTML=s.rows.slice(page*pageSize,(page+1)*pageSize).map(m=>'<div class="category-detail-row"><time>'+esc(String(m.fecha).split('-').reverse().join('/'))+'</time><div><strong>'+esc(merchantName(m,aliases))+'</strong><small>'+esc(m.descripcion||'Sin descripción')+' · '+esc(m.fuente||'Sin fuente')+' · '+esc(m.tipo||'Sin clasificar')+'</small></div><b>'+fmt(m.cargo)+'</b></div>').join('')||'<p class="empty">No hay egresos registrados en este período.</p>'
      $('[data-page]').textContent=(page+1)+' / '+pages
      $('[data-prev]').disabled=page===0;$('[data-next]').disabled=page>=pages-1
      if(historyChart){historyChart.data.datasets[0].backgroundColor=historyRange.map(x=>x.key===activePeriod?'#c4d3ff':'#6c96ff');historyChart.update('none')}
    }
-   const selectPeriod=key=>{activePeriod=key;periodSelect.value=key;page=0;renderList()}
+   const selectPeriod=key=>{activePeriod=key;periodSelect.value=key;page=0;renderRanking();renderList()}
    const drawHistory=()=>{
      historyChart?.destroy();historyChart=null
-     const months=snapshot().months
+     const months=(merchant?filteredSnapshot():snapshot()).months
      const end=selected?months.findIndex(m=>m.key===selected)+1:months.length
      const anchor=end>0?end:months.length
      historyRange=range==='all'?months:months.slice(Math.max(0,anchor-Number(range)),anchor)
      historyChart=new Chart($('[data-history]'),{type:'bar',data:{labels:historyRange.map(m=>nombreMes(m.key)),datasets:[{label:'Egresos',data:historyRange.map(m=>m.amount),backgroundColor:historyRange.map(x=>x.key===activePeriod?'#c4d3ff':'#6c96ff'),borderRadius:5,maxBarThickness:38}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}},scales:{x:{grid:{display:false},ticks:{color:'#a2afc3',maxRotation:45,autoSkip:true,maxTicksLimit:12}},y:{beginAtZero:true,ticks:{color:'#a2afc3',callback:fmtK},grid:{color:'#26334b'}}},onHover:(e,els)=>{e.native?.target&&(e.native.target.style.cursor=els.length?'pointer':'default')},onClick:(e,els)=>{if(els.length)selectPeriod(historyRange[els[0].index].key)}}})
    }
+
+   let editing=null
+   const renderRanking=()=>{
+     const rows=categoryRows().filter(m=>rankScope==='history'||!activePeriod||monthOf(m)===activePeriod)
+     const ranked=merchantRanking(rows,aliases,rankOrder)
+     const max=Math.max(1,...ranked.map(g=>rankOrder==='count'?g.count:g.total)),total=sum(rows)
+     const node=$('[data-ranking]');node.replaceChildren()
+     ranked.slice(0,rankLimit).forEach(g=>{
+       const item=document.createElement('div');item.className='merchant-rank-item'+(merchant===g.key?' selected':'')
+       const select=document.createElement('button');select.type='button';select.className='merchant-rank-main';select.setAttribute('aria-pressed',String(merchant===g.key))
+       const share=total?g.total/total*100:0
+       select.innerHTML='<div class="merchant-rank-top"><strong>'+esc(g.name)+'</strong><b>'+fmt(g.total)+'</b></div><div class="merchant-rank-meta"><span>'+g.count+' compras · '+g.days.size+' días · '+g.months.size+' meses</span><span>'+share.toFixed(1)+'%</span></div><div class="merchant-rank-track"><i style="width:'+((rankOrder==='count'?g.count:g.total)/max*100)+'%"></i></div><small>Promedio '+fmt(g.total/g.count)+' · '+[...g.sources].map(([s,n])=>esc(s)+' '+n).join(' / ')+'</small>'
+       select.addEventListener('click',()=>{merchant=merchant===g.key?'':g.key;page=0;drawHistory();renderRanking();renderList()})
+       const edit=document.createElement('button');edit.type='button';edit.className='btn-small merchant-edit';edit.textContent='Editar nombre';edit.addEventListener('click',()=>openEditor(g))
+       item.append(select,edit);node.append(item)
+     })
+     if(!ranked.length){const p=document.createElement('p');p.className='empty';p.textContent='Sin comercios registrados en este filtro.';node.append(p)}
+     $('[data-more]').hidden=ranked.length<=rankLimit
+     $('[data-merchant-selection]').hidden=!merchant
+     $('[data-merchant-label]').textContent=merchant?'Comercio: '+(ranked.find(x=>x.key===merchant)?.name||prettyMerchant(merchant)):''
+   }
+   const openEditor=g=>{
+     editing=g;const editor=$('[data-editor]');editor.hidden=false;$('[data-alias]').value=g.name;$('[data-alias-status]').textContent=''
+     const variants=$('[data-variants]');variants.replaceChildren()
+     for(const key of g.raw){const lab=document.createElement('label');lab.className='merchant-variant';const check=document.createElement('input');check.type='checkbox';check.checked=true;check.value=key;const span=document.createElement('span');span.textContent=key;lab.append(check,span);variants.append(lab)}
+     editor.scrollIntoView({block:'nearest'});$('[data-alias]').focus()
+   }
+   const changeAlias=reset=>{
+     if(!editing)return
+     const name=$('[data-alias]').value.trim().replace(/\s+/g,' '),keys=[...$('[data-variants]').querySelectorAll('input:checked')].map(x=>x.value)
+     if(!keys.length||(!reset&&!name)){$('[data-alias-status]').textContent='Selecciona una variante y un nombre.';return}
+     const next=new Map(aliases);for(const key of keys){if(reset)next.delete(key);else next.set(key,name)}
+     if(!saveAliases(owner,next)){$('[data-alias-status]').textContent='No fue posible guardar el nombre en este navegador.';return}
+     aliases.clear();for(const [k,v] of next)aliases.set(k,v)
+     merchant='';page=0;editing=null;$('[data-editor]').hidden=true;drawHistory();renderRanking();renderList()
+   }
+   $('[data-save-alias]').addEventListener('click',()=>changeAlias(false))
+   $('[data-reset-alias]').addEventListener('click',()=>changeAlias(true))
+   $('[data-cancel-alias]').addEventListener('click',()=>{$('[data-editor]').hidden=true;editing=null})
+   $('[data-more]').addEventListener('click',()=>{rankLimit+=10;renderRanking()})
+   $('[data-rank-order]').addEventListener('change',e=>{rankOrder=e.target.value;rankLimit=10;renderRanking()})
+   $('[data-rank-scope]').addEventListener('change',e=>{rankScope=e.target.value;rankLimit=10;renderRanking()})
+   sourceSelect.addEventListener('change',()=>{source=sourceSelect.value;merchant='';page=0;rankLimit=10;drawHistory();renderRanking();renderList()})
+   $('[data-clear-merchant]').addEventListener('click',()=>{merchant='';page=0;drawHistory();renderRanking();renderList()})
+
    $('[data-close]').addEventListener('click',()=>dialog.close())
    periodSelect.addEventListener('change',()=>selectPeriod(periodSelect.value))
    $('[data-range]').addEventListener('change',e=>{range=e.target.value;drawHistory();renderList()})
    $('[data-prev]').addEventListener('click',()=>{page--;renderList()})
    $('[data-next]').addEventListener('click',()=>{page++;renderList()})
    if(!dialog.open)dialog.showModal()
-   drawHistory();renderList()
+   drawHistory();renderRanking();renderList()
  }
  button.addEventListener('click',()=>open(categories[Number(picker.value)]))
  controls.append(hint,picker,button)
