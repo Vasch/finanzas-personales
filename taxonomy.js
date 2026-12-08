@@ -6,7 +6,7 @@ const defs=[
 ['transport','Transporte','#7fbce9','M5 11 7 5H17L19 11M3 11H21V18H3ZM5 18V21M19 18V21M7 14H8M16 14H17',['Movilidad','Transporte público','Uber / Taxi','Combustible','Peajes / Estacionamiento']],
 ['education','Educación y desarrollo','#b4a2ef','M2 9 12 4 22 9 12 14ZM6 11V17Q12 21 18 17V11M22 9V17',['Educación','Cursos','Libros','Certificaciones']],
 ['pets','Mascotas','#d9ac80','M5 10A2 3 0 1 0 5 4A2 3 0 1 0 5 10M11 8A2 3 0 1 0 11 2A2 3 0 1 0 11 8M17 10A2 3 0 1 0 17 4A2 3 0 1 0 17 10M4 18Q4 14 12 11Q20 14 20 18Q20 22 12 19Q4 22 4 18Z',['Mascota','Alimento de mascotas','Veterinaria','Accesorios de mascotas']],
-['leisure','Ocio y Entretenimiento','#c9a2ef','M7 7H17Q21 7 22 17Q22 21 17 18L15 15H9L7 18Q2 21 2 17Q3 7 7 7ZM7 10V15M4.5 12.5H9.5M16 11H16.1M19 14H19.1',['Videojuegos','TCG / Juegos de Mesa','Green','Hobby / Ocio','Salida Social','Vacaciones','Streaming','Coleccionismo']],
+['leisure','Ocio y Entretenimiento','#c9a2ef','M7 7H17Q21 7 22 17Q22 21 17 18L15 15H9L7 18Q2 21 2 17Q3 7 7 7ZM7 10V15M4.5 12.5H9.5M16 11H16.1M19 14H19.1',['Videojuegos','TCG / Juegos de Mesa','Green','Hobby / Ocio','Salida Social','Vacaciones','Streaming','Coleccionismo','Cine y películas']],
 ['style','Vestuario y cuidado personal','#e9a4bd','M8 3 3 6 1 11 6 14 7 11V21H17V11L18 14 23 11 21 6 16 3Q12 8 8 3Z',['Ropa / Calzado / Moda','Cuidado Personal','Ropa','Calzado','Peluquería']],
 ['finance','Finanzas y obligaciones','#91a9c7','M3 6H19V20H3ZM3 6 17 3V6M19 10H22V16H16V10ZM17 13H17.1',['CAE','Fondo Solidario','Seguro','Comisiones bancarias']],
 ['digital','Tecnología y productividad','#82d3db','M3 3H21V16H3ZM12 16V21M7 21H17',['Suscripciones','Inteligencia Artificial','Tecnología','Software','Herramientas de trabajo']],

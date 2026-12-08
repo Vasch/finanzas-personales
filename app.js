@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=7'
 import { summarize, renderOverview } from './overview.js?v=1'
-import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy } from './taxonomy.js?v=3'
+import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy } from './taxonomy.js?v=4'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'

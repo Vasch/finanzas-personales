@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Arriendos digitales de películas
+
+- Se agregó Cine y películas a Ocio y Entretenimiento, se corrigió la clasificación puntual confirmada y se retiró la regla de suscripción incorrecta. Se preservó el comercio homologado y el monto original.
+
+
 ## 2026-12-08 — Auditoría y consolidación de suscripciones digitales
 
 - Se revisaron cargos y comprobantes de servicios digitales; se homologaron descripciones y se clasificaron suscripciones confirmadas, distinguiendo compras puntuales de videojuegos. No se añadieron reglas generales para vendedores multiproducto. Se detectó una suscripción con comprobante pero sin movimiento bancario importado; queda pendiente conciliación. Detalles privados en Notion. Sin cambios de montos, código o esquema.
