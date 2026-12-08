@@ -36,6 +36,10 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 
 `tipo` ∈ `Necesario`, `Prescindible`, `Ingreso`, `Movimiento interno` (traspasos entre cuentas propias, ej. Mercado Pago), `Excluir` (pagos de tarjeta: el gasto ya se cuenta en cada compra), `Sin clasificar`.
 
+## Contratos de visualización
+
+- Conservar `category-explorer.js`, su import y la llamada `mountCategoryExplorer` en `renderChartCategoria`, junto con `closeCategoryExplorer` al cerrar sesión. No reemplazar archivos de interfaz a partir de copias antiguas.
+
 ## Reglas que no hay que romper
 
 - **Paginación:** Supabase devuelve máx. 1000 filas; usar `traerTodo()` en `app.js`.

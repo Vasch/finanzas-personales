@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Explorador de categorías (ChatGPT)
+
+- Egresos por categoría permite seleccionar una barra o usar un selector accesible para abrir un detalle de solo lectura con evolución histórica, total, operaciones, promedio, proporción de egresos y lista paginada. Selección de meses en el gráfico y rangos 12/24/todo.
+- Nuevo módulo `category-explorer.js`, integración mínima en `renderChartCategoria`. Conservar import y llamada de montaje al modificar la carga de datos. No se modifica la clasificación, el esquema ni Gmail.
+
+
 ## 2026-12-08 (5) — Giros como efectivo
 
 Los giros en cajero (`GIRO CAJERO AUTOMATICO`) estaban en el diccionario como "Movilidad". Se cambió la regla a categoría **Efectivo** (tipo Necesario) y se reclasificaron 60 giros ($1.505.000). Los 2 giros que Marcos había marcado a mano como "Vacaciones" se mantuvieron.

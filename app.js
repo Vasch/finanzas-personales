@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
+import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=1'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -606,9 +607,9 @@ function renderChartMensual(movs) {
 }
 
 function renderChartCategoria(movs) {
-  const byCat = {}
-  movs.forEach(m => { if (esGasto(m)) byCat[m.categoria] = (byCat[m.categoria] || 0) + m.cargo })
-  const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1])
+  const byCat = new Map()
+  movs.forEach(m => { if (esGasto(m)) { const c = String(m.categoria || 'Sin clasificar'); byCat.set(c,(byCat.get(c)||0)+m.cargo) } })
+  const sorted = [...byCat.entries()].sort((a,b)=>b[1]-a[1])
   const colors = ['#a78bfa','#7dd3fc','#fbbf60','#f87171','#6ee7a8','#f0997b','#d4537e','#5dcaa5','#97c459','#ef9f27','#AFA9EC','#85B7EB','#F5C4B3','#B5D4F4','#C0DD97']
   document.getElementById('chart-cat').parentElement.style.height = Math.max(280, sorted.length * 36 + 40) + 'px'
   if (state.charts.cat) state.charts.cat.destroy()
@@ -632,6 +633,7 @@ function renderChartCategoria(movs) {
       }
     }
   })
+  mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,esGasto,fmt,fmtK,nombreMes,esc})
 }
 
 function renderChartIngresos(movs) {
@@ -1026,7 +1028,7 @@ async function checkAuth() {
   }
 }
 
-sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { state.userId = null; state.movs = []; mostrarLogin(true) } })
+sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { closeCategoryExplorer(); state.userId = null; state.movs = []; mostrarLogin(true) } })
 
 document.getElementById('login-btn').addEventListener('click', async () => {
   const email = document.getElementById('login-email').value.trim()
