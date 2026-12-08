@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Ranking por gasto y consolidación de restaurantes
+
+- Ranking de comercios por monto descendente predeterminado, frecuencia como alternativa; barras corresponden al criterio elegido. Se mantienen período y filtros de medio de pago. Versionado de recursos y prueba de regresión.
+- Homologación y clasificación de dos restaurantes confirmados por el propietario en Supabase; detalles privados en Notion. Sin cambios de esquema ni de montos.
+
+
 ## 2026-12-08 — Studio, resumen financiero
 
 - Panel visual independiente: flujo registrado, composición, actividad y calidad de datos, categorías y comercio visibles sin desplegables; historial debajo. Conservados importadores, reglas, reembolsos, homologaciones y explorador. Eliminada tasa patrimonial incorrecta; aviso de cobertura parcial y último mes inicial. SW/build actualizados. Pruebas de cálculo y contrato; validación visual con sesión real pendiente.

@@ -23,3 +23,9 @@ assert.ok(app.includes('renderOverview(document.getElementById'));
 assert.ok(!app.includes('tasaPatrimonio'));
 assert.ok(html.includes('overview.css'));
 console.log('OK: Studio, período, reembolsos y exclusión de transferencias');
+
+// Ranking: monto descendente por defecto, frecuencia como opción explícita.
+const rankingFixture=[{descripcion:'A',cargo:1,fecha:'2026-11-01'},{descripcion:'A',cargo:2,fecha:'2026-11-02'},{descripcion:'B',cargo:20,fecha:'2026-11-03'}];
+assert.equal(merchantRanking(rankingFixture)[0].name,'B');
+assert.equal(merchantRanking(rankingFixture,new Map(),'count')[0].name,'A');
+assert.ok(mod.includes("rankOrder='total'"));
