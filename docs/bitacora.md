@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Consistencia de clasificación de supermercado
+
+- Se corrigieron movimientos pendientes de un supermercado previamente homologado y se guardaron reglas para sus variantes conocidas. Verificación SQL de categoría única. Detalles privados en Notion. Sin cambios de código ni esquema.
+
+
 ## 2026-12-08 — Ranking por gasto y consolidación de restaurantes
 
 - Ranking de comercios por monto descendente predeterminado, frecuencia como alternativa; barras corresponden al criterio elegido. Se mantienen período y filtros de medio de pago. Versionado de recursos y prueba de regresión.
