@@ -2,15 +2,21 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Preparación de alojamiento y privacidad
+
+- Retiro de datos personales de la documentación visible en la rama principal. El historial previo requiere restringir la visibilidad del repositorio; no se reescribió.
+- Agregado `scripts/build-static.sh`: prepara exclusivamente los archivos necesarios para publicar la aplicación, sin documentación, SQL ni scripts internos. Cloudflare Pages: build `sh scripts/build-static.sh`, directorio `dist`.
+- Se conserva GitHub Pages hasta validar el nuevo alojamiento y configurar los redirects de autenticación. No se modifican la lógica de la app ni la base de datos.
+
 ## 2026-12-08 — Reactivación y automatización
 
-**Problema:** la app no funcionaba. Supabase había pausado el proyecto por inactividad (plan gratis: 7 días sin uso) y no había datos desde el 20/04/2026.
+**Problema:** la app no funcionaba. Supabase había pausado el proyecto por inactividad (plan gratis: 7 días sin uso).
 
 **Hecho:**
-- Proyecto de Supabase reactivado desde el panel (se podía hasta el 04/06/2027).
-- Análisis de datos: 1.357 movimientos (ene 2025 – abr 2026). La app solo cargaba 1.000; 35 % sin clasificar (471 mov., $4,7M); 26 duplicados ($4,27M) por la misma cartola subida en dos formatos con distinta capitalización; meses distorsionados por montos únicos (prepago CAE $18,7M en abr 2026, ingreso $18,8M en feb 2026).
+- Proyecto de Supabase reactivado desde el panel.
+- Análisis de datos: se identificaron problemas de paginación, clasificación, duplicados y movimientos extraordinarios. Las cifras personales quedan exclusivamente en documentación privada.
 - Base de datos: columnas nuevas en `movimientos` (`origen`, `ref`, `moneda`, `monto_original`), `user_id` con default `auth.uid()` en todas las tablas, índices `idx_movs_user_fecha` e `idx_movs_ref`.
-- 26 duplicados borrados; respaldados en `movimientos_duplicados_respaldo`. Si el duplicado tenía categoría y el original no, se copió la categoría.
+- Duplicados borrados y respaldados; se conservaron las categorías disponibles.
 - `app.js`: paginación, `parseMonto`, deduplicación sin distinguir mayúsculas, inserción en lotes, lector de cartola PDF (pdf.js, valida contra el saldo), deduplicación contra correos, resumen con proyección / alzas por categoría / gastos fijos / extraordinarios, botón "Aplicar diccionario", cerrar sesión, recuperar contraseña, manejo de errores, escape de HTML.
 - `gmail-sync/Code.gs`: Apps Script que lee los avisos del Banco de Chile y los inserta cada 30 min. Probado con correos reales. Mantiene activo Supabase. La primera versión superó el límite de 6 min de Google (el servicio del dólar no respondía); la versión actual guarda el avance a los 4,5 min y sigue en la próxima ejecución, y consulta el dólar una vez por año.
 - Documentación: `AGENTS.md`, esta bitácora, README y página en Notion.
@@ -18,14 +24,14 @@ Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 **Decisiones:**
 - Se mantiene como web instalable (PWA) y no APK: se actualiza sola y funciona en PC y celular. Si se necesita Play Store, se empaqueta con Capacitor/Bubblewrap.
 - Se mantiene Supabase como base (no Google Drive/Sheets): ya tiene login, RLS y los datos. Drive queda como opción para respaldos.
-- El sueldo de Optium, el dividendo hipotecario y las comisiones no llegan por correo: se cargan con la cartola PDF mensual.
+- Algunos ingresos y cargos automáticos no llegan por correo: se cargan con la cartola PDF mensual.
 
 ## Pendientes
 
-- [x] Script instalado en Apps Script ("Finanzas sync"), disparador cada 30 min. Primera carga: 1.185 movimientos (21/04 – 07/12/2026).
-- [ ] Subir las cartolas PDF de mayo a noviembre 2026 para completar sueldos y cargos automáticos.
-- [ ] Clasificar los "Sin clasificar" (~470 antiguos + ~950 de correos: Uber Eats, Express Providencia, Red Movilidad, Mercado Pago...).
-- [ ] Dólar: mindicador.cl no responde desde Apps Script; hoy se usa $950 de respaldo para 84 compras en USD.
+- [x] Script instalado en Apps Script, disparador cada 30 min. Primera carga realizada.
+- [ ] Subir las cartolas PDF de pendientes para completar sueldos y cargos automáticos.
+- [ ] Completar clasificación de movimientos.
+- [ ] Mejorar la fuente y validación del tipo de cambio de respaldo.
 - [ ] Idea: leer también la cartola PDF desde Gmail de forma automática (Edge Function de Supabase con pdf.js).
 - [ ] Idea: respaldo mensual de los movimientos a Google Drive (CSV).
 - [ ] Borrar `movimientos_duplicados_respaldo` cuando ya no haga falta.
