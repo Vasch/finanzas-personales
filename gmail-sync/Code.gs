@@ -28,20 +28,35 @@ function instalar() {
 }
 
 function sincronizar() {
+  const t0 = Date.now()
   const props = PropertiesService.getScriptProperties()
   const key = props.getProperty('SUPABASE_SECRET_KEY')
   if (!key) throw new Error('Falta la propiedad SUPABASE_SECRET_KEY (Configuración del proyecto → Propiedades del script)')
 
-  const ultima = props.getProperty('ULTIMA_SYNC') // epoch en segundos
-  // Se revisa con 2 días de traslape: los duplicados se descartan por el id del correo
-  const desde = ultima ? 'after:' + (Number(ultima) - 2 * 86400) : 'after:' + DESDE_INICIAL
-  const inicio = Math.floor(Date.now() / 1000)
+  // Si una carga anterior no alcanzó a terminar, se retoma desde donde quedó
+  let desde = props.getProperty('PENDIENTE_DESDE')
+  let start = Number(props.getProperty('PENDIENTE_START') || 0)
+  if (!desde) {
+    const ultima = props.getProperty('ULTIMA_SYNC') // epoch en segundos
+    // 2 días de traslape: los duplicados se descartan por el id del correo
+    desde = ultima ? 'after:' + (Number(ultima) - 2 * 86400) : 'after:' + DESDE_INICIAL
+    start = 0
+    props.setProperty('PENDIENTE_DESDE', desde)
+    props.setProperty('PENDIENTE_INICIO', String(Math.floor(Date.now() / 1000)))
+  }
 
   const dic = traerDiccionario(key)
-  const filas = []
+  let leidos = 0, insertados = 0
   const ignorados = {}
-  for (let start = 0; ; start += 100) {
-    const hilos = GmailApp.search(QUERY_BASE + ' ' + desde, start, 100)
+  for (; ; start += 50) {
+    // Google corta las ejecuciones a los 6 minutos: se guarda el avance antes
+    if (Date.now() - t0 > 4.5 * 60 * 1000) {
+      props.setProperty('PENDIENTE_START', String(start))
+      console.log(`Pausa por tiempo en ${start}. Leídos ${leidos}, nuevos ${insertados}. Sigue en la próxima ejecución.`)
+      return { leidos, insertados, completo: false }
+    }
+    const hilos = GmailApp.search(QUERY_BASE + ' ' + desde, start, 50)
+    const filas = []
     for (const hilo of hilos) {
       for (const msg of hilo.getMessages()) {
         if (!/bancochile\.cl/i.test(msg.getFrom())) continue
@@ -50,14 +65,15 @@ function sincronizar() {
         filas.push(completar(mov, msg.getId(), dic))
       }
     }
-    if (hilos.length < 100) break
+    if (filas.length) insertados += insertar(key, filas)
+    leidos += filas.length
+    if (hilos.length < 50) break
   }
 
-  let insertados = 0
-  for (let i = 0; i < filas.length; i += 200) insertados += insertar(key, filas.slice(i, i + 200))
-  props.setProperty('ULTIMA_SYNC', String(inicio))
-  console.log(`Leídos ${filas.length} correos de movimientos, ${insertados} nuevos. Ignorados: ${JSON.stringify(ignorados)}`)
-  return { leidos: filas.length, insertados }
+  props.setProperty('ULTIMA_SYNC', props.getProperty('PENDIENTE_INICIO'))
+  props.deleteProperty('PENDIENTE_DESDE'); props.deleteProperty('PENDIENTE_START'); props.deleteProperty('PENDIENTE_INICIO')
+  console.log(`Listo. Leídos ${leidos} correos de movimientos, ${insertados} nuevos. Ignorados: ${JSON.stringify(ignorados)}`)
+  return { leidos, insertados, completo: true }
 }
 
 // ---------- Lectura de cada tipo de correo ----------
@@ -168,25 +184,34 @@ function insertar(key, filas) {
   return JSON.parse(r.getContentText() || '[]').length
 }
 
-/** Dólar observado del día (mindicador.cl), con caché. */
+/** Dólar observado del día (mindicador.cl). Una consulta por año; si el servicio falla, usa el último valor conocido. */
+const _dolarAnio = {}
+let _dolarCaido = false
 function dolar(fecha) {
-  const cache = CacheService.getScriptCache()
-  const k = 'usd_' + fecha
-  const c = cache.get(k)
-  if (c) return Number(c)
-  let valor = 950
-  try {
-    const [y, m, d] = fecha.split('-')
-    const r = UrlFetchApp.fetch(`https://mindicador.cl/api/dolar/${d}-${m}-${y}`, { muteHttpExceptions: true })
-    const serie = JSON.parse(r.getContentText()).serie || []
-    if (serie.length) valor = serie[0].valor
-    else {
-      const r2 = UrlFetchApp.fetch('https://mindicador.cl/api/dolar', { muteHttpExceptions: true })
-      valor = JSON.parse(r2.getContentText()).serie[0].valor
+  const props = PropertiesService.getScriptProperties()
+  const respaldo = Number(props.getProperty('ULTIMO_DOLAR') || 950)
+  const anio = fecha.slice(0, 4)
+  if (!_dolarAnio[anio] && !_dolarCaido) {
+    try {
+      const r = UrlFetchApp.fetch('https://mindicador.cl/api/dolar/' + anio, { muteHttpExceptions: true })
+      const serie = JSON.parse(r.getContentText()).serie || []
+      _dolarAnio[anio] = {}
+      for (const x of serie) _dolarAnio[anio][x.fecha.slice(0, 10)] = x.valor
+      if (serie.length) props.setProperty('ULTIMO_DOLAR', String(serie[0].valor))
+    } catch (e) {
+      _dolarCaido = true
+      console.warn('No se pudo obtener el dólar, se usa ' + respaldo)
     }
-  } catch (e) { console.warn('No se pudo obtener el dólar, se usa ' + valor) }
-  cache.put(k, String(valor), 21600)
-  return valor
+  }
+  const tabla = _dolarAnio[anio] || {}
+  // El dólar no se publica fines de semana ni feriados: se busca el día hábil anterior
+  const d = new Date(fecha + 'T12:00:00Z')
+  for (let i = 0; i < 7; i++) {
+    const k = d.toISOString().slice(0, 10)
+    if (tabla[k]) return tabla[k]
+    d.setUTCDate(d.getUTCDate() - 1)
+  }
+  return respaldo
 }
 
 /** Prueba sin guardar nada: muestra cómo se leerían los últimos 30 correos del banco. */
