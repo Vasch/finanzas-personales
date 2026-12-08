@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Advertencia de cobertura / ChatGPT
+
+- Los avisos de correo por sí solos no garantizan ingresos ni cargos completos. El radar identifica meses sin registros de cartola, muestra advertencia destacada, evita presentar el neto parcial como ahorro o déficit y ofrece acceso a la importación.
+- La carga de cartolas y conciliación corresponde a la etapa de datos; se mantiene la base intacta. No se inventan ingresos ni se reclasifican transferencias automáticamente.
+- Validación: sintaxis JavaScript. Pendiente comprobar visualización autenticada.
+
 ## 2026-12-08 — Radar financiero 3 / ChatGPT
 
 - Nuevo centro de control con flujo registrado, cobertura de clasificación, pronóstico por mediana del gasto restante, curva acumulada comparable por día, mapa de calor, distribución, desviaciones y simulador de ahorro.
