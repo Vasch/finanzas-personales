@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
-import { mountCategoryExplorer, closeCategoryExplorer } from './category-explorer.js?v=2'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -23,6 +22,9 @@ const esExtra = m => esGasto(m) && m.cargo >= UMBRAL_EXTRAORDINARIO
 const montoIngreso = m => (m.abono || 0) + (m.cargo || 0)
 // Ingresos únicos (finiquito, indemnizaciones) que no deben inflar la tasa de ahorro del mes
 const esIngresoExtra = m => m.tipo === 'Ingreso' && /^(finiquito|indemnizaci)/i.test(m.categoria || '')
+// Reembolsos (ej. mamá te devuelve algo que compraste para ella): no son ingreso, se restan del gasto
+const esReembolso = m => m.tipo === 'Ingreso' && /^reembolso/i.test(m.categoria || '')
+const esIngresoNormal = m => m.tipo === 'Ingreso' && !esIngresoExtra(m) && !esReembolso(m)
 
 function mostrarError(msg) {
   const el = document.getElementById('global-error')
@@ -407,8 +409,9 @@ function renderSelectorMes() {
 function gastoPorMes(movs) {
   const r = {}
   for (const m of movs) {
-    if (!esGasto(m) || esExtra(m)) continue
     const k = m.fecha.slice(0, 7)
+    if (esReembolso(m)) { r[k] = (r[k] || 0) - montoIngreso(m); continue }
+    if (!esGasto(m) || esExtra(m)) continue
     r[k] = (r[k] || 0) + m.cargo
   }
   return r
@@ -519,9 +522,10 @@ function renderInicio() {
   renderSelectorMes()
   renderInsights()
   const movs = movsFiltradosPorMes()
-  const ingresos = movs.filter(m => m.tipo === 'Ingreso' && !esIngresoExtra(m)).reduce((s, m) => s + montoIngreso(m), 0)
+  const ingresos = movs.filter(esIngresoNormal).reduce((s, m) => s + montoIngreso(m), 0)
+  const reembolsos = movs.filter(esReembolso).reduce((s, m) => s + montoIngreso(m), 0)
   const ingresoExtra = movs.filter(esIngresoExtra).reduce((s, m) => s + montoIngreso(m), 0)
-  const egresosTot = movs.filter(esGasto).reduce((s, m) => s + m.cargo, 0)
+  const egresosTot = movs.filter(esGasto).reduce((s, m) => s + m.cargo, 0) - reembolsos
   const extra = movs.filter(esExtra).reduce((s, m) => s + m.cargo, 0)
   const egresos = egresosTot - extra
   const neto = ingresos + ingresoExtra - egresosTot
@@ -543,7 +547,7 @@ function renderInicio() {
 
   document.getElementById('metrics-inicio').innerHTML = `
     <div class="metric"><div class="metric-label">Ingresos</div><div class="metric-value abono">${fmt(ingresos)}</div></div>
-    <div class="metric"><div class="metric-label">Gasto normal ${tip(`Egresos sin contar movimientos de ${fmt(UMBRAL_EXTRAORDINARIO)} o más (pie, prepagos, etc.).`)}</div><div class="metric-value cargo">${fmt(egresos)}</div></div>
+    <div class="metric"><div class="metric-label">Gasto normal ${tip(`Egresos sin contar movimientos de ${fmt(UMBRAL_EXTRAORDINARIO)} o más (pie, prepagos, etc.), menos los reembolsos que te devolvieron${reembolsos ? ' (' + fmt(reembolsos) + ')' : ''}.`)}</div><div class="metric-value cargo">${fmt(egresos)}</div></div>
     <div class="metric"><div class="metric-label">Extraordinarios</div><div class="metric-value neutral">${fmt(extra)}</div></div>
     ${ingresoExtra ? `<div class="metric"><div class="metric-label">Ingresos únicos ${tip('Finiquito u otros ingresos que no se repiten. No cuentan en la tasa de ahorro.')}</div><div class="metric-value abono">${fmt(ingresoExtra)}</div></div>` : ''}
     <div class="metric"><div class="metric-label">Neto</div><div class="metric-value ${neto >= 0 ? 'pos' : 'bad'}">${fmt(neto)}</div></div>
@@ -580,6 +584,7 @@ function renderChartMensual(movs) {
     const key = m.fecha.slice(0, 7)
     if (!byMes[key]) byMes[key] = { ingresos: 0, egresos: 0, extra: 0 }
     if (esIngresoExtra(m)) byMes[key].ingresoExtra = (byMes[key].ingresoExtra || 0) + montoIngreso(m)
+    else if (esReembolso(m)) byMes[key].egresos -= montoIngreso(m)
     else if (m.tipo === 'Ingreso') byMes[key].ingresos += montoIngreso(m)
     else if (esExtra(m)) byMes[key].extra += m.cargo
     else if (m.cargo > 0) byMes[key].egresos += m.cargo
@@ -607,9 +612,9 @@ function renderChartMensual(movs) {
 }
 
 function renderChartCategoria(movs) {
-  const byCat = new Map()
-  movs.forEach(m => { if (esGasto(m)) { const c = String(m.categoria || 'Sin clasificar'); byCat.set(c,(byCat.get(c)||0)+m.cargo) } })
-  const sorted = [...byCat.entries()].sort((a,b)=>b[1]-a[1])
+  const byCat = {}
+  movs.forEach(m => { if (esGasto(m)) byCat[m.categoria] = (byCat[m.categoria] || 0) + m.cargo })
+  const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1])
   const colors = ['#a78bfa','#7dd3fc','#fbbf60','#f87171','#6ee7a8','#f0997b','#d4537e','#5dcaa5','#97c459','#ef9f27','#AFA9EC','#85B7EB','#F5C4B3','#B5D4F4','#C0DD97']
   document.getElementById('chart-cat').parentElement.style.height = Math.max(280, sorted.length * 36 + 40) + 'px'
   if (state.charts.cat) state.charts.cat.destroy()
@@ -633,12 +638,11 @@ function renderChartCategoria(movs) {
       }
     }
   })
-  mountCategoryExplorer({chart:state.charts.cat,categories:sorted.map(e=>e[0]),getMovs:()=>state.movs,getPeriod:()=>state.mesSeleccionado,getOwner:()=>state.userId,esGasto,fmt,fmtK,nombreMes,esc})
 }
 
 function renderChartIngresos(movs) {
   const byCat = {}
-  movs.forEach(m => { if (m.tipo === 'Ingreso') byCat[m.categoria] = (byCat[m.categoria] || 0) + montoIngreso(m) })
+  movs.forEach(m => { if (m.tipo === 'Ingreso' && !esReembolso(m)) byCat[m.categoria] = (byCat[m.categoria] || 0) + montoIngreso(m) })
   const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1])
   if (state.charts.ing) state.charts.ing.destroy()
   state.charts.ing = new Chart(document.getElementById('chart-ing'), {
@@ -692,7 +696,7 @@ function renderChartTipo(movs) {
 
 function renderTopMovs(movs) {
   const egresos = movs.filter(esGasto).sort((a, b) => b.cargo - a.cargo).slice(0, 10)
-  const ingresos = movs.filter(m => m.tipo === 'Ingreso').map(m => ({ ...m, total: montoIngreso(m) })).sort((a, b) => b.total - a.total).slice(0, 10)
+  const ingresos = movs.filter(m => m.tipo === 'Ingreso' && !esReembolso(m)).map(m => ({ ...m, total: montoIngreso(m) })).sort((a, b) => b.total - a.total).slice(0, 10)
   const renderTop = (arr, key, cls) => {
     if (arr.length === 0) return '<div class="empty">Sin datos</div>'
     return arr.map(m => `<div class="mov-row" style="grid-template-columns: 50px 1fr auto">
@@ -1028,7 +1032,7 @@ async function checkAuth() {
   }
 }
 
-sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { closeCategoryExplorer(); state.userId = null; state.movs = []; mostrarLogin(true) } })
+sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { state.userId = null; state.movs = []; mostrarLogin(true) } })
 
 document.getElementById('login-btn').addEventListener('click', async () => {
   const email = document.getElementById('login-email').value.trim()

@@ -36,10 +36,6 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 
 `tipo` ∈ `Necesario`, `Prescindible`, `Ingreso`, `Movimiento interno` (traspasos entre cuentas propias, ej. Mercado Pago), `Excluir` (pagos de tarjeta: el gasto ya se cuenta en cada compra), `Sin clasificar`.
 
-## Contratos de visualización
-
-- Conservar `category-explorer.js`, su import y la llamada `mountCategoryExplorer` en `renderChartCategoria`, junto con `closeCategoryExplorer` al cerrar sesión. No reemplazar archivos de interfaz a partir de copias antiguas.
-
 ## Reglas que no hay que romper
 
 - **Paginación:** Supabase devuelve máx. 1000 filas; usar `traerTodo()` en `app.js`.
@@ -47,6 +43,7 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 - **Duplicados:** la clave de un movimiento es `fecha|DESCRIPCIÓN EN MAYÚSCULAS|cargo|abono|fuente` (`claveMov`). Al subir una cartola, lo que ya llegó por correo (mismo monto y sentido, ±3 días) se salta (`buscarGemeloCorreo`).
 - **Fuentes:** `Débito` (cuenta corriente Banco de Chile 0604, incluye abonos de otros bancos), `TC` (tarjeta de crédito), `Mercado Pago` (saldo de Mercado Pago). La deduplicación cartola↔correo solo compara movimientos de la misma fuente.
 - **Mercado Pago = cuenta de ahorro** (rentabilidad). Banco→MP y MP→banco son `Movimiento interno` (categoría `Movimiento Cuenta Mercado Pago`). El lado MP de cada traspaso se guarda con `fuente = 'Mercado Pago'` y la app lo excluye del cálculo de ahorro y del gráfico de movimientos internos para no contar dos veces. El aviso "Aviso de transferencia de fondos" del Banco de Chile también llega cuando el destino es Mercado Pago: se guarda con fuente `Mercado Pago`, no como abono al banco.
+- **Reembolsos:** `tipo = Ingreso` con categoría que empieza con `Reembolso` (ej. `Reembolso mamá`: Gubitza le devuelve algo que Marcos compró para ella) no cuentan como ingreso: se restan del gasto (`esReembolso`). Lo que Marcos le paga a su mamá por cosas suyas que ella compró va como `Compras vía mamá` · Prescindible. Los traspasos grandes con ella (préstamos, ~$1-2M) quedan como `Movimiento interno`.
 - **Ingresos únicos:** categorías que empiezan con `Finiquito` o `Indemnizaci` se muestran aparte y no cuentan en la tasa de ahorro (`esIngresoExtra`). El finiquito de Colbún ($18.778.527, 11/02/2026) está como `Finiquito: Colbun`.
 - **Sueldo:** desde 2026 viene de Optium Energía SpA vía BCI (`TRASPASO DE:OPTIUM ENERGIA SPA` → `Sueldo: Optium`). Antes era Colbún (`Sueldo: Colbun`).
 - **Descripciones de correos** imitan las de la cartola (`TRASPASO A:Nombre`, `PAGO:Comercio`, `GIRO CAJERO AUTOMATICO`, `PAGO TARJETA DE CREDITO …`) para que el diccionario sirva para ambos.
