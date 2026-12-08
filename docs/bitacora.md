@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Regalos y apoyo familiar
+
+- Nueva categoría principal Regalos y apoyo familiar, con subcategoría Regalos. Clasificación puntual de una compra confirmada por el propietario y homologación de su comercio sin aplicar reglas generales a compras multiproducto. Reembolso pendiente de conciliación: no se crea un movimiento sin fecha o evidencia bancaria. No se modificaron importes.
+
+
 ## 2026-12-08 — Portal jerárquico de categorías
 
 - Categorías principales con iconos vectoriales, colores, montos, participación y navegación hacia subcategorías y comercios. Filtros dependientes en movimientos. Se conserva la categoría histórica como subcategoría y no se migra ni modifica la base; clasificación, presupuestos e importadores mantienen sus contratos. Categorías desconocidas en Otros / por revisar. Pruebas de conservación de totales y exclusiones. Validación visual autenticada pendiente.

@@ -10,6 +10,7 @@ const defs=[
 ['style','Vestuario y cuidado personal','#e9a4bd','M8 3 3 6 1 11 6 14 7 11V21H17V11L18 14 23 11 21 6 16 3Q12 8 8 3Z',['Ropa / Calzado / Moda','Cuidado Personal','Ropa','Calzado','Peluquería']],
 ['finance','Finanzas y obligaciones','#91a9c7','M3 6H19V20H3ZM3 6 17 3V6M19 10H22V16H16V10ZM17 13H17.1',['CAE','Fondo Solidario','Seguro','Comisiones bancarias']],
 ['digital','Tecnología y productividad','#82d3db','M3 3H21V16H3ZM12 16V21M7 21H17',['Suscripciones','Inteligencia Artificial','Tecnología','Software','Herramientas de trabajo']],
+['gifts','Regalos y apoyo familiar','#efb1b2','M3 8H21V12H3ZM5 12H19V21H5ZM12 8V21M12 8C4 8 5 1 9 3Q12 4 12 8M12 8C20 8 19 1 15 3Q12 4 12 8',['Regalos','Apoyo familiar']],
 ['other','Otros / por revisar','#a6afbf','M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M9 9Q9 6 12 6Q17 6 15 10L12 13V14M12 17H12.1',['Efectivo','Gastos Compartidos','Compras vía terceros','Sin clasificar']],
 ['income','Ingresos','#83d5b0','M12 3V21M5 14 12 21 19 14',[]],
 ['internal','Movimientos internos','#9cacc6','M3 7H21L17 3M21 17H3L7 21',[]],
