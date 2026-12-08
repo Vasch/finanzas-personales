@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Consistencia entre homologación y clasificación
+
+- Se consolidaron dos comercios de alimentación confirmados por el propietario en una categoría única y se alinearon las reglas del diccionario. Verificación de datos en Supabase; nombres y montos en Notion privado. No se modificó código ni esquema.
+
+
 ## 2026-12-08 — Clasificación y homologación conservadora
 
 - Reclasificados movimientos confirmados por el propietario y guardados alias en Supabase. Reglas permanentes solo para comercios inequívocos, no para transferencias personales, plataformas generalistas ni cobros ambiguos. Se respetaron clasificaciones existentes y descripciones originales. Detalles en Notion privado; sin modificaciones a código o esquema.
