@@ -14,7 +14,13 @@ const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const USER_ID = 'cf94db6b-5c37-4943-936b-331e788200c9'
 // Primer día a importar si nunca ha corrido (después de la última cartola cargada a mano)
 const DESDE_INICIAL = '2026/04/21'
-const QUERY_BASE = 'from:(enviodigital@bancochile.cl OR serviciodetransferencias@bancochile.cl OR serviciotransferencias@bancochile.cl)'
+// Banco de Chile (tu cuenta), avisos de abonos de otros bancos y Mercado Pago
+const REMITENTES = [
+  'enviodigital@bancochile.cl', 'serviciodetransferencias@bancochile.cl', 'serviciotransferencias@bancochile.cl',
+  'bci.cl', 'scotiabank.cl', 'bancofalabella.com', 'bice.cl', 'santander.cl', 'bancoestado.cl', 'itau.cl',
+  'security.cl', 'bancoripley.cl', 'coopeuch.cl', 'tenpo.cl', 'mach.cl', 'bancointernacional.cl', 'info@mercadopago.com'
+]
+const QUERY_BASE = 'from:(' + REMITENTES.join(' OR ') + ')'
 const MESES_ES = { enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, octubre: 10, noviembre: 11, diciembre: 12 }
 const MESES_CORTO = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
 
@@ -59,7 +65,6 @@ function sincronizar() {
     const filas = []
     for (const hilo of hilos) {
       for (const msg of hilo.getMessages()) {
-        if (!/bancochile\.cl/i.test(msg.getFrom())) continue
         const mov = parsearCorreo(msg.getSubject(), msg.getPlainBody(), msg.getDate())
         if (!mov) { ignorados[msg.getSubject()] = (ignorados[msg.getSubject()] || 0) + 1; continue }
         filas.push(completar(mov, msg.getId(), dic))
@@ -142,6 +147,31 @@ function parsearCorreo(asunto, body, fechaCorreo) {
     return { fecha: f, descripcion: desc.slice(0, 120), cargo: monto(m[1]), abono: 0, fuente: 'Débito' }
   }
 
+  // Mercado Pago: pago con saldo de la cuenta (si se pagó con tarjeta, ya llega el aviso de la tarjeta)
+  if (/Pago aprobado/i.test(asunto) && /Dinero disponible/i.test(t) && (m = t.match(/Pagaste \$\s?([\d.]+)/i))) {
+    const comercio = (asunto.match(/Pago aprobado en (.+)$/i) || [, ''])[1].trim() || 'MERCADO PAGO'
+    return { fecha: f, descripcion: 'MERCADOPAGO*' + comercio, cargo: monto(m[1]), abono: 0, fuente: 'Mercado Pago' }
+  }
+
+  // Mercado Pago: transferencia enviada (las que van a tu propia cuenta se ignoran: es un traspaso interno)
+  if (/Tu transferencia fue enviada/i.test(asunto) && (m = t.match(/transferencia de \$\s?([\d.]+)/i))) {
+    const nombre = (t.match(/Nombre y apellido:\s*(.+?)\s+Entidad/i) || [, 'tercero'])[1].trim()
+    if (/marcos/i.test(nombre) && /valenzuela/i.test(nombre)) return null
+    return { fecha: f, descripcion: 'TRASPASO A:' + nombre, cargo: monto(m[1]), abono: 0, fuente: 'Mercado Pago' }
+  }
+
+  // Transferencia recibida desde otro banco (BCI, Scotiabank, Falabella, BICE, ...): el sueldo de Optium llega así
+  if (/recib|a tu cuenta|a su cuenta|hacia su cuenta|hacia la cuenta|abono/i.test(asunto + ' ' + t) &&
+      (m = t.match(/Monto(?: transferido| transferencia)?\s*:?\s*\$?\s*([\d.]+)/i))) {
+    const quien = ((t.match(/cliente(?: el Sr\(a\))?\s+(.+?)(?:,\s*rut [\d.]+-[\dkK])?,?\s+(?:ha instruido|ha efectuado|le informamos)/i) ||
+      t.match(/Cuenta de origen Nombre (.+?) Banco/i) || t.match(/Titular de la cuenta de origen\s*:?\s*(.+?) Banco/i) || [, 'tercero'])[1]).trim()
+    const fechaAbono = (t.match(/(?:Fecha de (?:pago|abono)\s*:?\s*|con fecha (?:de hoy )?)(\d{2}\/\d{2}\/\d{4})/i) || [])[1]
+    let nota = (t.match(/(?:Comentario para el destinatario|Mensaje|Asunto)\s*:?\s*(.+?)(?=\s+(?:N[uú]mero de operaci|Mesa Central|Atentamente|Cordialmente|Monto|Fecha|Operaci[oó]n|Si tienes)|$)/i) || [, ''])[1].trim()
+    if (/^(transferencia realizada|operaci[oó]n)$/i.test(nota) || nota.length > 60) nota = ''
+    return { fecha: fechaAbono ? fechaDe(fechaAbono) : f, descripcion: 'TRASPASO DE:' + quien + (nota ? ' (' + nota + ')' : ''),
+      cargo: 0, abono: monto(m[1]), fuente: 'Débito' }
+  }
+
   return null // cartolas, avisos de seguridad, cuota hipotecaria sin monto, etc.
 }
 
@@ -212,6 +242,15 @@ function dolar(fecha) {
     d.setUTCDate(d.getUTCDate() - 1)
   }
   return respaldo
+}
+
+/** Vuelve a revisar todos los correos desde DESDE_INICIAL (los ya guardados se ignoran). Úsala tras agregar un tipo de correo nuevo. */
+function recargarDesdeInicio() {
+  const props = PropertiesService.getScriptProperties()
+  props.setProperty('PENDIENTE_DESDE', 'after:' + DESDE_INICIAL)
+  props.setProperty('PENDIENTE_START', '0')
+  props.setProperty('PENDIENTE_INICIO', String(Math.floor(Date.now() / 1000)))
+  return sincronizar()
 }
 
 /** Prueba sin guardar nada: muestra cómo se leerían los últimos 30 correos del banco. */
