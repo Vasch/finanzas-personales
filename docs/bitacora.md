@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Clasificación puntual de artículos personales y del hogar
+
+- Se clasificaron dos compras confirmadas por el propietario según el producto adquirido. Se consolidaron las variantes de un comercio multiproducto sin asignar categorías a compras cuyo contenido se desconoce. Sin cambios de montos ni reglas generales de clasificación.
+
+
 ## 2026-12-08 — Accesorios personales
 
 - Se agregó la subcategoría Accesorios personales a Vestuario y cuidado personal. Se clasificó una compra puntual confirmada por el propietario, sin regla general para el comercio multiproducto y sin alterar importes.
