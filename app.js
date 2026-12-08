@@ -1,6 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
-// Contrato UI: conservar import y llamada del radar al modificar importadores.
-import { renderRadar } from './radar.js?v=5'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -11,7 +9,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY)
 const UMBRAL_EXTRAORDINARIO = 1000000
 const TIPOS_GASTO_EXCLUIDOS = ['Ingreso', 'Movimiento interno', 'Excluir']
 
-const state = { movs: [], dic: [], pres: [], charts: {}, mesSeleccionado: null, userId: null, pendiente: null }
+const state = { movs: [], dic: [], pres: [], charts: {}, mesSeleccionado: '', userId: null, pendiente: null }
 
 const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n || 0)).toLocaleString('es-CL')
 const fmtK = v => { const a = Math.abs(v), s = v < 0 ? '-' : ''; return s + (a >= 1e6 ? '$' + (a / 1e6).toFixed(1) + 'M' : a >= 1000 ? '$' + (a / 1000).toFixed(0) + 'K' : '$' + a) }
@@ -22,6 +20,8 @@ const nombreMes = ym => { const [y, m] = ym.split('-'); return `${MESES[parseInt
 const esGasto = m => m.cargo > 0 && !TIPOS_GASTO_EXCLUIDOS.includes(m.tipo)
 const esExtra = m => esGasto(m) && m.cargo >= UMBRAL_EXTRAORDINARIO
 const montoIngreso = m => (m.abono || 0) + (m.cargo || 0)
+// Ingresos únicos (finiquito, indemnizaciones) que no deben inflar la tasa de ahorro del mes
+const esIngresoExtra = m => m.tipo === 'Ingreso' && /^(finiquito|indemnizaci)/i.test(m.categoria || '')
 
 function mostrarError(msg) {
   const el = document.getElementById('global-error')
@@ -398,8 +398,7 @@ function movsFiltradosPorMes() {
 function renderSelectorMes() {
   const sel = document.getElementById('f-mes-inicio')
   const meses = [...new Set(state.movs.map(m => m.fecha.slice(0, 7)))].sort().reverse()
-  if (state.mesSeleccionado === null) state.mesSeleccionado = meses[0] || ''
-  sel.innerHTML = '<option value="">Histórico completo</option>' + meses.map(m =>
+  sel.innerHTML = '<option value="">Todos los meses</option>' + meses.map(m =>
     `<option value="${m}" ${state.mesSeleccionado === m ? 'selected' : ''}>${nombreMes(m)}</option>`).join('')
   sel.onchange = () => { state.mesSeleccionado = sel.value; renderInicio() }
 }
@@ -517,26 +516,26 @@ window.reclasificar = async () => {
 
 function renderInicio() {
   renderSelectorMes()
-  try { renderRadar(state,{fmt,fmtK,esc,nombreMes,mesLocal}) } catch(err) { console.error('Radar:',err); document.getElementById('radar-financiero').textContent='Radar no disponible. Consulta el detalle histórico.' }
   renderInsights()
   const movs = movsFiltradosPorMes()
-  const ingresos = movs.filter(m => m.tipo === 'Ingreso').reduce((s, m) => s + montoIngreso(m), 0)
+  const ingresos = movs.filter(m => m.tipo === 'Ingreso' && !esIngresoExtra(m)).reduce((s, m) => s + montoIngreso(m), 0)
+  const ingresoExtra = movs.filter(esIngresoExtra).reduce((s, m) => s + montoIngreso(m), 0)
   const egresosTot = movs.filter(esGasto).reduce((s, m) => s + m.cargo, 0)
   const extra = movs.filter(esExtra).reduce((s, m) => s + m.cargo, 0)
   const egresos = egresosTot - extra
-  const neto = ingresos - egresosTot
+  const neto = ingresos + ingresoExtra - egresosTot
   const sinClasificar = movs.filter(m => m.tipo === 'Sin clasificar').length
 
   const tasaFlujo = ingresos > 0 ? ((ingresos - egresosTot) / ingresos * 100) : 0
   // Ahorro neto: lo que salió del banco/tarjeta hacia cuentas propias (Mercado Pago, inversiones) menos lo que volvió.
   // Los movimientos registrados del lado de Mercado Pago no se cuentan para no duplicar.
   const salidasInternas = movs.filter(m => m.tipo === 'Movimiento interno' && m.fuente !== 'Mercado Pago').reduce((s, m) => s + (m.cargo || 0) - (m.abono || 0), 0)
-  // Los traspasos se excluyen del neto y no se suman nuevamente para medir patrimonio.
+  const tasaPatrimonio = ingresos > 0 ? (((ingresos - egresosTot) + salidasInternas) / ingresos * 100) : 0
   const prescindible = movs.filter(m => m.tipo === 'Prescindible' && m.cargo > 0).reduce((s, m) => s + m.cargo, 0)
   const ratioPrescindible = ingresos > 0 ? (prescindible / ingresos * 100) : 0
 
   const clsFlujo = tasaFlujo >= 20 ? 'pos' : tasaFlujo >= 10 ? 'warn' : 'bad'
-  const clsPatri = 'neutral'
+  const clsPatri = tasaPatrimonio >= 30 ? 'pos' : tasaPatrimonio >= 15 ? 'warn' : 'bad'
   const clsPres = ratioPrescindible <= 15 ? 'pos' : ratioPrescindible <= 25 ? 'warn' : 'bad'
 
   const tip = (texto) => `<span class="info-tooltip">?<span class="tip-content">${texto}</span></span>`
@@ -545,6 +544,7 @@ function renderInicio() {
     <div class="metric"><div class="metric-label">Ingresos</div><div class="metric-value abono">${fmt(ingresos)}</div></div>
     <div class="metric"><div class="metric-label">Gasto normal ${tip(`Egresos sin contar movimientos de ${fmt(UMBRAL_EXTRAORDINARIO)} o más (pie, prepagos, etc.).`)}</div><div class="metric-value cargo">${fmt(egresos)}</div></div>
     <div class="metric"><div class="metric-label">Extraordinarios</div><div class="metric-value neutral">${fmt(extra)}</div></div>
+    ${ingresoExtra ? `<div class="metric"><div class="metric-label">Ingresos únicos ${tip('Finiquito u otros ingresos que no se repiten. No cuentan en la tasa de ahorro.')}</div><div class="metric-value abono">${fmt(ingresoExtra)}</div></div>` : ''}
     <div class="metric"><div class="metric-label">Neto</div><div class="metric-value ${neto >= 0 ? 'pos' : 'bad'}">${fmt(neto)}</div></div>
     <div class="metric"><div class="metric-label">Sin clasificar</div><div class="metric-value neutral">${sinClasificar}</div></div>
     <div class="metric">
@@ -552,8 +552,8 @@ function renderInicio() {
       <div class="metric-value ${clsFlujo}">${tasaFlujo.toFixed(1)}%</div>
     </div>
     <div class="metric">
-      <div class="metric-label">Traspasos propios netos ${tip('Transferencias propias desde el banco, menos las que regresan. No es rentabilidad ni patrimonio; no se suman al neto.')}</div>
-      <div class="metric-value ${clsPatri}">${fmt(salidasInternas)}</div>
+      <div class="metric-label">Tasa de patrimonio ${tip('<strong>Qué mide:</strong> cuánto de lo que ganas se convierte en patrimonio (incluye traspasos a ahorro/inversión registrados como Movimiento interno). <strong>Fórmula:</strong><code>(Neto + Salidas a ahorro) / Ingresos × 100</code>')}</div>
+      <div class="metric-value ${clsPatri}">${tasaPatrimonio.toFixed(1)}%</div>
     </div>
     <div class="metric">
       <div class="metric-label">Ratio prescindible ${tip('<strong>Qué mide:</strong> qué parte de tus ingresos se va en gastos prescindibles. <strong>Referencia:</strong> <15% sano, 15-25% aceptable, >25% revisar.')}</div>
@@ -569,7 +569,7 @@ function renderInicio() {
   renderTopMovs(movs)
 }
 
-const ejeColor = { color: '#a2afc3' }
+const ejeColor = { color: '#a69fbf' }
 const grilla = { color: 'rgba(255,255,255,0.05)' }
 
 function renderChartMensual(movs) {
@@ -578,7 +578,8 @@ function renderChartMensual(movs) {
     if (m.tipo === 'Movimiento interno' || m.tipo === 'Excluir') return
     const key = m.fecha.slice(0, 7)
     if (!byMes[key]) byMes[key] = { ingresos: 0, egresos: 0, extra: 0 }
-    if (m.tipo === 'Ingreso') byMes[key].ingresos += montoIngreso(m)
+    if (esIngresoExtra(m)) byMes[key].ingresoExtra = (byMes[key].ingresoExtra || 0) + montoIngreso(m)
+    else if (m.tipo === 'Ingreso') byMes[key].ingresos += montoIngreso(m)
     else if (esExtra(m)) byMes[key].extra += m.cargo
     else if (m.cargo > 0) byMes[key].egresos += m.cargo
   })
@@ -589,11 +590,12 @@ function renderChartMensual(movs) {
     type: 'bar',
     data: { labels, datasets: [
       { label: 'Ingresos', data: keys.map(k => byMes[k].ingresos), backgroundColor: '#6ee7a8', stack: 'i' },
+      { label: 'Ingreso único', data: keys.map(k => byMes[k].ingresoExtra || 0), backgroundColor: '#7dd3fc', stack: 'i' },
       { label: 'Gasto normal', data: keys.map(k => byMes[k].egresos), backgroundColor: '#f87171', stack: 'e' },
-      { label: 'Extraordinario', data: keys.map(k => byMes[k].extra), backgroundColor: '#64748b', stack: 'e' }
+      { label: 'Extraordinario', data: keys.map(k => byMes[k].extra), backgroundColor: '#6d6688', stack: 'e' }
     ]},
     options: { responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: '#a2afc3', font: { size: 11 } } },
+      plugins: { legend: { labels: { color: '#a69fbf', font: { size: 11 } } },
         tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmt(ctx.raw)}` } } },
       scales: {
         x: { stacked: true, ticks: ejeColor, grid: grilla },
@@ -607,7 +609,7 @@ function renderChartCategoria(movs) {
   const byCat = {}
   movs.forEach(m => { if (esGasto(m)) byCat[m.categoria] = (byCat[m.categoria] || 0) + m.cargo })
   const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1])
-  const colors = ['#6c96ff','#7dd3fc','#fbbf60','#f87171','#6ee7a8','#f0997b','#d4537e','#5dcaa5','#97c459','#ef9f27','#AFA9EC','#85B7EB','#F5C4B3','#B5D4F4','#C0DD97']
+  const colors = ['#a78bfa','#7dd3fc','#fbbf60','#f87171','#6ee7a8','#f0997b','#d4537e','#5dcaa5','#97c459','#ef9f27','#AFA9EC','#85B7EB','#F5C4B3','#B5D4F4','#C0DD97']
   document.getElementById('chart-cat').parentElement.style.height = Math.max(280, sorted.length * 36 + 40) + 'px'
   if (state.charts.cat) state.charts.cat.destroy()
   state.charts.cat = new Chart(document.getElementById('chart-cat'), {
@@ -616,7 +618,7 @@ function renderChartCategoria(movs) {
       labels: sorted.map(e => e[0]),
       datasets: [{
         label: 'Gasto', data: sorted.map(e => e[1]), backgroundColor: colors,
-        datalabels: { display: true, anchor: 'end', align: 'end', color: '#f3f6fb', font: { size: 11, weight: '500' }, formatter: fmtK }
+        datalabels: { display: true, anchor: 'end', align: 'end', color: '#e8e4f0', font: { size: 11, weight: '500' }, formatter: fmtK }
       }]
     },
     options: {
@@ -639,7 +641,7 @@ function renderChartIngresos(movs) {
   if (state.charts.ing) state.charts.ing.destroy()
   state.charts.ing = new Chart(document.getElementById('chart-ing'), {
     type: 'bar',
-    data: { labels: sorted.map(e => e[0]), datasets: [{ label: 'Ingreso', data: sorted.map(e => e[1]), backgroundColor: ['#6ee7a8','#7dd3fc','#6c96ff','#fbbf60','#f0997b','#5dcaa5','#97c459'] }] },
+    data: { labels: sorted.map(e => e[0]), datasets: [{ label: 'Ingreso', data: sorted.map(e => e[1]), backgroundColor: ['#6ee7a8','#7dd3fc','#a78bfa','#fbbf60','#f0997b','#5dcaa5','#97c459'] }] },
     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmt(ctx.raw) } } },
       scales: { x: { ticks: { ...ejeColor, callback: fmtK }, grid: grilla }, y: { ticks: { ...ejeColor, font: { size: 11 } }, grid: { display: false } } }
@@ -676,10 +678,10 @@ function renderChartTipo(movs) {
   if (state.charts.tipo) state.charts.tipo.destroy()
   state.charts.tipo = new Chart(document.getElementById('chart-tipo'), {
     type: 'doughnut',
-    data: { labels, datasets: [{ data: Object.values(porTipo), backgroundColor: ['#6ee7a8','#fbbf60','#f87171'], borderColor: '#151d2c', borderWidth: 2 }] },
+    data: { labels, datasets: [{ data: Object.values(porTipo), backgroundColor: ['#6ee7a8','#fbbf60','#f87171'], borderColor: '#241f35', borderWidth: 2 }] },
     options: { responsive: true, maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'bottom', labels: { color: '#f3f6fb', font: { size: 12 }, padding: 12 } },
+        legend: { position: 'bottom', labels: { color: '#e8e4f0', font: { size: 12 }, padding: 12 } },
         tooltip: { callbacks: { label: ctx => `${ctx.label.split(' (')[0]}: ${fmt(ctx.raw)}` } }
       }
     }

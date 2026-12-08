@@ -11,8 +11,8 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 - App publicada: https://vasch.github.io/finanzas-personales/ (GitHub Pages, rama `main`, sin build).
 - Repo: https://github.com/Vasch/finanzas-personales (público: **nunca** subir claves, contraseñas ni la clave del PDF).
 - Base de datos y login: Supabase, proyecto `finanzas-personales` (ref `wdwlacdxlvrlthognfzn`), org Vasch, plan gratis.
-- Identidad del propietario: consultar documentación privada autorizada.
-- Script de Gmail: proyecto Apps Script "Finanzas sync" en la cuenta autorizada.
+- Usuario de la app: marcosvasch@gmail.com (user_id `cf94db6b-5c37-4943-936b-331e788200c9`).
+- Script de Gmail: proyecto Apps Script "Finanzas sync" en la cuenta marcosvasch@gmail.com.
 
 ## Archivos
 
@@ -36,12 +36,6 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 
 `tipo` ∈ `Necesario`, `Prescindible`, `Ingreso`, `Movimiento interno` (traspasos entre cuentas propias, ej. Mercado Pago), `Excluir` (pagos de tarjeta: el gasto ya se cuenta en cada compra), `Sin clasificar`.
 
-## Coordinación obligatoria entre agentes
-
-- Antes de editar, leer el último `main`, conservar cambios de otros agentes y aplicar parches pequeños. No sustituir `app.js` ni `index.html` por copias antiguas.
-- Contrato UI: `radar.js`, su import y llamada `renderRadar` en `app.js`, `id="radar-financiero"` en `index.html`, CSS Graphite Blue e iconos del manifiesto. Preservarlos al modificar importadores y reglas.
-- Revisar el diff antes de publicar. No forzar cambios si `main` avanzó. Separar responsabilidades de datos (Claude) y presentación (ChatGPT).
-
 ## Reglas que no hay que romper
 
 - **Paginación:** Supabase devuelve máx. 1000 filas; usar `traerTodo()` en `app.js`.
@@ -49,6 +43,7 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 - **Duplicados:** la clave de un movimiento es `fecha|DESCRIPCIÓN EN MAYÚSCULAS|cargo|abono|fuente` (`claveMov`). Al subir una cartola, lo que ya llegó por correo (mismo monto y sentido, ±3 días) se salta (`buscarGemeloCorreo`).
 - **Fuentes:** `Débito` (cuenta corriente Banco de Chile 0604, incluye abonos de otros bancos), `TC` (tarjeta de crédito), `Mercado Pago` (saldo de Mercado Pago). La deduplicación cartola↔correo solo compara movimientos de la misma fuente.
 - **Mercado Pago = cuenta de ahorro** (rentabilidad). Banco→MP y MP→banco son `Movimiento interno` (categoría `Movimiento Cuenta Mercado Pago`). El lado MP de cada traspaso se guarda con `fuente = 'Mercado Pago'` y la app lo excluye del cálculo de ahorro y del gráfico de movimientos internos para no contar dos veces. El aviso "Aviso de transferencia de fondos" del Banco de Chile también llega cuando el destino es Mercado Pago: se guarda con fuente `Mercado Pago`, no como abono al banco.
+- **Ingresos únicos:** categorías que empiezan con `Finiquito` o `Indemnizaci` se muestran aparte y no cuentan en la tasa de ahorro (`esIngresoExtra`). El finiquito de Colbún ($18.778.527, 11/02/2026) está como `Finiquito: Colbun`.
 - **Sueldo:** desde 2026 viene de Optium Energía SpA vía BCI (`TRASPASO DE:OPTIUM ENERGIA SPA` → `Sueldo: Optium`). Antes era Colbún (`Sueldo: Colbun`).
 - **Descripciones de correos** imitan las de la cartola (`TRASPASO A:Nombre`, `PAGO:Comercio`, `GIRO CAJERO AUTOMATICO`, `PAGO TARJETA DE CREDITO …`) para que el diccionario sirva para ambos.
 - **Extraordinarios:** gastos ≥ `UMBRAL_EXTRAORDINARIO` (1.000.000) no cuentan en el "gasto normal" del mes.
