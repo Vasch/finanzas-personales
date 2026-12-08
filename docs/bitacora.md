@@ -2,11 +2,9 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
-## 2026-12-08 — Identidad Graphite / Radar 4
+## 2026-12-08 (3) — Mercado Pago como cuenta de ahorro
 
-- Se recupera el radar analítico que había quedado fuera al actualizar la importación; se aísla en `radar.js` con una integración mínima en `app.js`. Se preservan las modificaciones recientes de conciliación y sincronización.
-- Acento azul eléctrico, superficies grafito, verde solo semántico, icono geométrico adaptativo, manifest y favicon actualizados. Guía y próximos análisis en `docs/identidad-y-roadmap.md`.
-- Sin modificaciones de datos, Gmail ni esquema; Cloudflare sigue pendiente. Verificación estática y cálculo con datos ficticios; prueba de navegador autenticada pendiente.
+Marcos transfiere parte del sueldo a Mercado Pago (le da rentabilidad) y luego lo devuelve al banco. Se corrigió: (a) el "Aviso de transferencia de fondos" del Banco de Chile cuyo destino es Mercado Pago ya no se registra como abono al banco sino con fuente `Mercado Pago`; (b) las transferencias de Mercado Pago a su propia cuenta se registran como `Movimiento interno` (antes se ignoraban); (c) la tasa de patrimonio y el gráfico de movimientos internos usan solo el lado del banco (neto enviado − retirado). Pendiente: los intereses de Mercado Pago no llegan por correo.
 
 ## 2026-12-08 (2) — Ingresos y Mercado Pago
 
