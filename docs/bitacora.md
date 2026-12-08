@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Clasificación de alimento para mascota
+
+- Comercio confirmado por el propietario, reclasificado y homologado en Supabase. Se actualizaron las reglas automáticas y se verificaron las operaciones históricas. Detalles privados en Notion. Sin cambios de código ni esquema.
+
+
 ## 2026-12-08 — Consistencia entre homologación y clasificación
 
 - Se consolidaron dos comercios de alimentación confirmados por el propietario en una categoría única y se alinearon las reglas del diccionario. Verificación de datos en Supabase; nombres y montos en Notion privado. No se modificó código ni esquema.
