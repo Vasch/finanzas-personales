@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Clasificación y homologación conservadora
+
+- Reclasificados movimientos confirmados por el propietario y guardados alias en Supabase. Reglas permanentes solo para comercios inequívocos, no para transferencias personales, plataformas generalistas ni cobros ambiguos. Se respetaron clasificaciones existentes y descripciones originales. Detalles en Notion privado; sin modificaciones a código o esquema.
+
+
 ## 2026-12-08 — Homologación adicional de comercio
 
 - Se incorporaron y verificaron alias adicionales en Supabase. Detalles personales exclusivamente en documentación privada. Sin cambios de código ni transacciones.
