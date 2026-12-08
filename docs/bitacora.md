@@ -2,12 +2,9 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
-## 2026-12-08 — Homologación sincronizada y filtro mensual (ChatGPT)
+## 2026-12-08 (8) — Categorías genéricas
 
-- Creada tabla independiente `comercios_homologados` con `nombre_homologado`, clave por usuario y descripción normalizada, RLS y permisos autenticados. Reglas solicitadas guardadas exclusivamente en Supabase. Esquema documentado en `schema.sql`.
-- Explorador recuperado sobre versión reciente de importación: carga alias de Supabase al abrir, guarda y elimina variantes mediante adaptadores autenticados. Por defecto el ranking sigue el mes seleccionado, y al pulsar un mes en el gráfico se sincroniza con los movimientos. Histórico completo es explícito.
-- No se modifican transacciones, categorías ni importadores. Alias previos de localStorage no se migran automáticamente. Prueba de sintaxis y agrupación con datos ficticios; prueba autenticada pendiente.
-
+`Compras vía mamá` → `Compras vía terceros` y `Reembolso mamá` → `Reembolsos`, para usarlas con cualquier persona (pedido de Marcos).
 
 ## 2026-12-08 (7) — Movimientos con mamá
 
