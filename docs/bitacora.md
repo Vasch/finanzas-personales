@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-08 — Clasificación de formación personal
+
+- Se creó la categoría Educación mediante la clasificación de operaciones de un centro de formación confirmado por el propietario, con alias y regla de diccionario verificados. Se eligió tipo Necesario. Sin cambios de código, esquema ni importes; detalles en Notion privado.
+
+
 ## 2026-12-08 — Composición porcentual por comercio
 
 - Explorador incorpora barra horizontal apilada al 100%, leyenda con monto y participación de todos los comercios homologados, selector mensual sincronizado con movimientos, histórico y medio de pago. Selección de segmentos o leyenda filtra el comercio sin cambiar el denominador. Mantiene ranking descendente y permite histórico completo. Pruebas de cálculo y filtros; validación visual autenticada pendiente. Sin cambios de datos ni esquema.
