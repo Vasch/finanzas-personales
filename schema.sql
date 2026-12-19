@@ -80,3 +80,20 @@ revoke all on public.comercios_homologados from public, anon;
 grant select, insert, update, delete on public.comercios_homologados to authenticated;
 drop policy if exists comercios_solo_dueno on public.comercios_homologados;
 create policy comercios_solo_dueno on public.comercios_homologados for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
+
+-- Condiciones del crédito hipotecario (una fila por usuario), tomadas de la comunicación trimestral del banco.
+-- La pestaña Departamento cuenta los dividendos pagados desde fecha_ref con los movimientos reales.
+create table if not exists public.credito_hipotecario (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  nombre text not null,
+  precio_uf numeric, pie_uf numeric, monto_credito_uf numeric,
+  plazo_cuotas int not null, primera_cuota date not null, dia_pago int,
+  dividendo_uf numeric not null, cuotas_pagadas_ref int not null, fecha_ref date not null,
+  saldo_uf_ref numeric, caev numeric, tasa_tipo text, fuente text,
+  updated_at timestamptz default now()
+);
+alter table public.credito_hipotecario enable row level security;
+revoke all on public.credito_hipotecario from public, anon;
+grant select, insert, update, delete on public.credito_hipotecario to authenticated;
+drop policy if exists credito_solo_dueno on public.credito_hipotecario;
+create policy credito_solo_dueno on public.credito_hipotecario for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);

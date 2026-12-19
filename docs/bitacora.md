@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-19 — Pestaña Departamento
+
+- Nueva pestaña "Depto" (`departamento.js`, `departamento.css`): dividendos pagados de 300, cuántos quedan, cuánto falta por pagar (cuotas restantes × dividendo en UF, convertido con la UF implícita del último cargo), saldo de la deuda según el banco, costo mensual del depto, gastos comunes por mes (últimos 12) y costos de compra (pie, corredora, notaría, operacionales, tasación).
+- Nueva tabla `credito_hipotecario` (RLS por dueño) cargada con los datos de la última Comunicación Trimestral del banco. Los valores viven solo en Supabase, no en el repositorio.
+- Por qué: Marcos quiere ver en un solo lugar el estado del departamento y del crédito.
+- Pendiente: actualizar la fila de `credito_hipotecario` con cada Comunicación Trimestral (la próxima, enero 2027).
+
 ## 2026-12-19 — Simulación fuera del Resumen
 
 - El panel "¿Dónde puedes reducir gastos?" (reducción simulada) pasa del Resumen a una pestaña nueva "Simular".

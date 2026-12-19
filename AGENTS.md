@@ -22,6 +22,7 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 | `app.js` | Toda la lógica (módulo ES). Secciones marcadas con `// ----------`. |
 | `styles.css` | Estilos (tema oscuro, variables CSS en `:root`). |
 | `sw.js` / `manifest.json` | PWA instalable. El service worker va a red primero y usa caché solo sin conexión. |
+| `departamento.js` / `departamento.css` | Pestaña "Depto": dividendos pagados y restantes, gastos comunes y costos de compra (solo lectura). |
 | `schema.sql` | Esquema completo de Supabase para recrear la base. |
 | `gmail-sync/Code.gs` | Apps Script que lee correos del banco y los inserta en Supabase. |
 | `docs/bitacora.md` | Historial de cambios y decisiones. |
@@ -32,6 +33,7 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 - `diccionario`: `codigo` (texto que aparece en la descripción) → `categoria` + `tipo`. Único por (`codigo`, `user_id`).
 - `presupuestos`: `categoria`, `limite_mensual`, `alerta_porcentaje`.
 - `archivos_subidos`: registro de cada cartola subida.
+- `credito_hipotecario`: una fila por usuario con las condiciones del crédito (plazo en cuotas, primera cuota, dividendo en UF, cuotas pagadas y saldo en UF a `fecha_ref`). Se actualiza a mano con cada Comunicación Trimestral del banco (PDF con clave). No guardar números de operación ni de cuenta. La pestaña Depto suma a `cuotas_pagadas_ref` los dividendos de `movimientos` posteriores a `fecha_ref`.
 - `movimientos_duplicados_respaldo`: 26 duplicados borrados el 08/12/2026 (respaldo, se puede eliminar más adelante).
 
 `tipo` ∈ `Necesario`, `Prescindible`, `Ingreso`, `Movimiento interno` (traspasos entre cuentas propias, ej. Mercado Pago), `Excluir` (pagos de tarjeta: el gasto ya se cuenta en cada compra), `Sin clasificar`.

@@ -66,3 +66,13 @@ const ph={esGasto:h.esGasto,metadataFor:k=>({category:k.split(': ')[0],subcatego
 const pr=[{fecha:'2026-09-10',categoria:'Suscripciones',descripcion:'X',cargo:100,tipo:'Prescindible'},{fecha:'2026-10-11',categoria:'Suscripciones',descripcion:'X',cargo:120,tipo:'Prescindible'},{fecha:'2026-11-10',categoria:'Suscripciones',descripcion:'X',cargo:110,tipo:'Prescindible'},{fecha:'2024-12-12',categoria:'Vacaciones: Alojamiento',cargo:200,tipo:'Prescindible'},{fecha:'2024-12-13',categoria:'Vacaciones: Comida',cargo:100,tipo:'Prescindible'},{fecha:'2026-12-03',categoria:'Videojuegos',cargo:600,fuente:'TC',cuotas_total:6,monto_cuota:100,primera_cuota:'2027-01',tipo:'Prescindible'},{fecha:'2026-12-03',categoria:'Videojuegos',cargo:400,fuente:'TC',tipo:'Prescindible'}];
 assert.equal(vacationSnapshot(pr,ph,'2024-12').total,300);assert.equal(recurringSnapshot(pr,ph)[0].estimate,110);assert.equal(addMonth('2026-12',1),'2027-01');assert.equal(installmentSnapshot(pr,ph,['2027-01','2027-07']).schedule[0].total,100);assert.equal(installmentSnapshot(pr,ph,['2027-01','2027-07']).schedule[1].total,0);assert.equal(installmentSnapshot(pr,ph,['2027-01']).unknown,1);
 assert.ok(app.includes("sb.from('categorias')"));assert.ok(html.includes('id="planning-content"'));console.log('OK: catálogo dinámico, vacaciones, recurrentes y cuotas verificables');
+
+// Departamento: cuotas pagadas = referencia del banco + dividendos cargados después de esa fecha.
+const {deptoSnapshot}=await import('data:text/javascript;base64,'+Buffer.from(read('departamento.js')).toString('base64'));
+const credit={plazo_cuotas:300,primera_cuota:'2026-02-10',dia_pago:10,dividendo_uf:9,cuotas_pagadas_ref:2,fecha_ref:'2026-04-01',saldo_uf_ref:1500};
+const divs=['2026-02-10','2026-03-10','2026-04-10','2026-05-08'].map(f=>({fecha:f,descripcion:'PAGO AUTOMAT. DIVIDENDO HIPOTECARI',cargo:360000,categoria:'Crédito Hipotecario'}));
+const dep=deptoSnapshot([...divs,{fecha:'2026-05-02',descripcion:'Gastos Operacionales Hipotecario',cargo:1000,categoria:'Crédito Hipotecario'},{fecha:'2026-05-03',descripcion:'TOKU KASTOR',cargo:120000,categoria:'Gastos Comunes'}],credit,'2026-05');
+assert.equal(dep.paid,4);assert.equal(dep.remaining,296);assert.equal(dep.dividends.at(-1).cuota,4);assert.equal(dep.endMonth,'2051-01');
+assert.equal(dep.uf,40000);assert.equal(dep.remainingUF,2664);assert.equal(dep.purchaseTotal,1000);assert.equal(dep.fees12,120000);
+assert.ok(html.includes('id="depto-content"'));assert.ok(app.includes('renderDeptoTab()'));assert.ok(schema.includes('public.credito_hipotecario'));
+console.log('OK: departamento, cuotas restantes y costos de compra');

@@ -4,6 +4,7 @@ import { summarize, renderOverview, renderTrend } from './overview.js?v=3'
 import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy, typeMix, mixMarkup, renderOpportunity, installTaxonomy, resetTaxonomy, availableLeaves, metadataFor } from './taxonomy.js?v=8'
 import { renderPlanning, resetPlanning } from './planning.js?v=1'
 import { merchantName, merchantKey } from './category-explorer.js?v=8'
+import { renderDepto } from './departamento.js?v=1'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -49,6 +50,7 @@ function irATab(tab) {
   if (tab === 'diccionario') renderDic()
   if (tab === 'presupuestos') renderPres()
   if (tab === 'planificar') renderPlan()
+  if (tab === 'departamento') renderDeptoTab()
   if (tab === 'inicio') renderInicio()
 }
 
@@ -137,6 +139,16 @@ async function loadTaxonomy(owner){
   if(error)throw error;out.push(...data);if(data.length<1000)break;
  }
  return out;
+}
+async function renderDeptoTab(){
+ const root=document.getElementById('depto-content'),owner=state.userId;
+ if(!owner||!root)return;
+ root.innerHTML='<p class="hint">Cargando datos del departamento…</p>';
+ let credit=null;
+ try{const {data,error}=await sb.from('credito_hipotecario').select('*').eq('user_id',owner).maybeSingle();if(error)throw error;credit=data}
+ catch(e){console.warn('Crédito hipotecario:',e)}
+ if(state.userId!==owner)return;
+ renderDepto(root,state.movs,credit,{fmt,esc,nombreMes,nowMonth:mesLocal()});
 }
 async function renderPlan(){
  const root=document.getElementById('planning-content'),owner=state.userId,seq=++state.planningSequence;
