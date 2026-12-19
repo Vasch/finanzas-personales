@@ -11,7 +11,12 @@
  */
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
-const USER_ID = 'cf94db6b-5c37-4943-936b-331e788200c9'
+// Datos personales en Propiedades del script, no en el código (el repositorio es público):
+//   USER_ID  = id del usuario en Supabase (Authentication → Users)
+//   TITULAR  = tu nombre y apellido tal como aparecen en Mercado Pago (para reconocer traspasos a tu propia cuenta)
+const PROPS = PropertiesService.getScriptProperties()
+const USER_ID = PROPS.getProperty('USER_ID') || ''
+const TITULAR = (PROPS.getProperty('TITULAR') || '').toLowerCase().split(/\s+/).filter(Boolean)
 // Primer día a importar si nunca ha corrido (después de la última cartola cargada a mano)
 const DESDE_INICIAL = '2026/04/21'
 // Banco de Chile (tu cuenta), avisos de abonos de otros bancos y Mercado Pago
@@ -38,6 +43,7 @@ function sincronizar() {
   const props = PropertiesService.getScriptProperties()
   const key = props.getProperty('SUPABASE_SECRET_KEY')
   if (!key) throw new Error('Falta la propiedad SUPABASE_SECRET_KEY (Configuración del proyecto → Propiedades del script)')
+  if (!USER_ID) throw new Error('Falta la propiedad USER_ID (Configuración del proyecto → Propiedades del script)')
 
   // Si una carga anterior no alcanzó a terminar, se retoma desde donde quedó
   let desde = props.getProperty('PENDIENTE_DESDE')
@@ -160,14 +166,14 @@ function parsearCorreo(asunto, body, fechaCorreo) {
   if (/Tu transferencia fue enviada/i.test(asunto) && (m = t.match(/transferencia de \$\s?([\d.]+)/i))) {
     const nombre = (t.match(/Nombre y apellido:\s*(.+?)\s+Entidad/i) || [, 'tercero'])[1].trim()
     // A tu propia cuenta: sale de tu ahorro en Mercado Pago hacia el banco (movimiento interno, no es gasto)
-    if (/marcos/i.test(nombre) && /valenzuela/i.test(nombre)) {
+    if (TITULAR.length && TITULAR.every(p => nombre.toLowerCase().includes(p))) {
       return { fecha: f, descripcion: 'TRASPASO A:' + nombre + ' (desde Mercado Pago)', cargo: monto(m[1]), abono: 0, fuente: 'Mercado Pago',
         clase: { categoria: 'Movimiento Cuenta Mercado Pago', tipo: 'Movimiento interno' } }
     }
     return { fecha: f, descripcion: 'TRASPASO A:' + nombre, cargo: monto(m[1]), abono: 0, fuente: 'Mercado Pago' }
   }
 
-  // Transferencia recibida desde otro banco (BCI, Scotiabank, Falabella, BICE, ...): el sueldo de Optium llega así
+  // Transferencia recibida desde otro banco (BCI, Scotiabank, Falabella, BICE, ...): así llegan sueldos pagados desde otro banco
   if (/recib|a tu cuenta|a su cuenta|hacia su cuenta|hacia la cuenta|abono/i.test(asunto + ' ' + t) &&
       (m = t.match(/Monto(?: transferido| transferencia)?\s*:?\s*\$?\s*([\d.]+)/i))) {
     const quien = ((t.match(/cliente(?: el Sr\(a\))?\s+(.+?)(?:,\s*rut [\d.]+-[\dkK])?,?\s+(?:ha instruido|ha efectuado|le informamos)/i) ||

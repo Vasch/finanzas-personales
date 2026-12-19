@@ -2,17 +2,25 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-19 — Privacidad del repositorio público
+
+- Se sacaron del código y la documentación los datos personales (correo, cuenta, personas, empleadores, montos y nombres del departamento). Ahora viven en Supabase (tablas con RLS) o en la página privada de Notion.
+- `gmail-sync/Code.gs` lee `USER_ID` y `TITULAR` desde las Propiedades del script, como ya hacía con la clave secreta.
+- La pestaña Depto toma los nombres de comercios desde `comercios_homologados`.
+- Nueva sección "Privacidad" en `AGENTS.md` con las reglas para cualquier asistente.
+- Por qué: el repositorio debe seguir público para que GitHub Pages sirva la app gratis.
+
 ## 2026-12-19 — Pestaña Departamento
 
 - Nueva pestaña "Depto" (`departamento.js`, `departamento.css`): dividendos pagados de 300, cuántos quedan, cuánto falta por pagar (cuotas restantes × dividendo en UF, convertido con la UF implícita del último cargo), saldo de la deuda según el banco, costo mensual del depto, gastos comunes por mes (últimos 12) y costos de compra (pie, corredora, notaría, operacionales, tasación).
 - Nueva tabla `credito_hipotecario` (RLS por dueño) cargada con los datos de la última Comunicación Trimestral del banco. Los valores viven solo en Supabase, no en el repositorio.
-- Por qué: Marcos quiere ver en un solo lugar el estado del departamento y del crédito.
+- Por qué: el propietario quiere ver en un solo lugar el estado del departamento y del crédito.
 - Pendiente: actualizar la fila de `credito_hipotecario` con cada Comunicación Trimestral (la próxima, enero 2027).
 
 ## 2026-12-19 — Simulación fuera del Resumen
 
 - El panel "¿Dónde puedes reducir gastos?" (reducción simulada) pasa del Resumen a una pestaña nueva "Simular".
-- Por qué: Marcos quiere ver sus gastos reales primero al abrir la app; la simulación es hipotética y no debe ocupar el inicio.
+- Por qué: el propietario quiere ver sus gastos reales primero al abrir la app; la simulación es hipotética y no debe ocupar el inicio.
 - Al tocar una categoría en Simular, la app vuelve al Resumen con esa categoría seleccionada.
 - Regla para cualquier asistente: el Resumen muestra solo datos reales; escenarios e hipótesis van en Simular.
 
@@ -149,32 +157,31 @@ Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
 ## 2026-12-08 (8) — Categorías genéricas
 
-`Compras vía mamá` → `Compras vía terceros` y `Reembolso mamá` → `Reembolsos`, para usarlas con cualquier persona (pedido de Marcos).
+Las categorías de compras y reembolsos con un familiar se renombraron a `Compras vía terceros` y `Reembolsos`, para usarlas con cualquier persona (pedido del propietario).
 
-## 2026-12-08 (7) — Movimientos con mamá
+## 2026-12-08 (7) — Compras y reembolsos con terceros
 
-Corrección pedida por Marcos: los traspasos con su mamá (Gubitza) no son gastos compartidos. Lo que él le paga (cosas suyas que ella compró con su tarjeta o promociones) → `Compras vía mamá` · Prescindible (13 mov., $173.950). Lo que ella le devuelve (algo que él compró para ella, ej. una polera) → `Reembolso mamá`: la app lo resta del gasto en vez de contarlo como ingreso (9 mov., $230.790). Los 2 traspasos grandes de abril 2025 (préstamo de ida y vuelta) se mantienen como movimiento interno.
+Corrección pedida por el propietario: los traspasos con un familiar no son gastos compartidos. Lo que el propietario le paga por cosas suyas compradas con la tarjeta o promociones del familiar → `Compras vía terceros` · Prescindible. Lo que el familiar le devuelve por algo que el propietario compró para él → `Reembolsos`: la app lo resta del gasto en vez de contarlo como ingreso. Los préstamos de ida y vuelta se mantienen como movimiento interno. Detalles en Notion privado.
 
 ## 2026-12-08 (6) — Clasificación de comercios frecuentes
 
-Reglas nuevas en el diccionario, aplicadas a 275 movimientos: `RED MOVILIDAD` → Movilidad · `BARBARROJA` → Green · `COLLECTOR CENTER` → TCG / Juegos de Mesa · `SB 642`, `SB 725`, `SB 460` (Salcobrand) → Salud · `GOOGLE YOUTUBE` → Suscripciones · `TRASPASO A:GUBITZA` (mamá: compras con su tarjeta o promociones) → Gastos Compartidos · `TRASPASO A:ESTEBAN CASTRO` (compañero de trabajo que le compra comida) → Comer Afuera.
-Por identificar: PAGO:SOCIEDAD COMERCIA, MERCADOPAGO*CONVENIENCEDE, AV. SEMINARIO, EL BOSQUE / EBRO, PAGO:MERCADOPAGO*LATIN. Quedan 1.036 sin clasificar.
+Reglas nuevas en el diccionario para comercios frecuentes (transporte, farmacias, suscripciones, tiendas de juegos y transferencias a personas confirmadas por el propietario), aplicadas a 275 movimientos. Detalles en Notion privado.
 
 ## 2026-12-08 (5) — Giros como efectivo
 
-Los giros en cajero (`GIRO CAJERO AUTOMATICO`) estaban en el diccionario como "Movilidad". Se cambió la regla a categoría **Efectivo** (tipo Necesario) y se reclasificaron 60 giros ($1.505.000). Los 2 giros que Marcos había marcado a mano como "Vacaciones" se mantuvieron.
+Los giros en cajero (`GIRO CAJERO AUTOMATICO`) estaban en el diccionario como "Movilidad". Se cambió la regla a categoría **Efectivo** (tipo Necesario) y se reclasificaron los giros. Los que el propietario había marcado a mano con otra categoría se mantuvieron.
 
-## 2026-12-08 (4) — Finiquito Colbún
+## 2026-12-08 (4) — Finiquito como ingreso único
 
-El pago del 11/02/2026 por $18.778.527 (finiquito de Colbún antes de pasar a Optium) estaba como "Sueldo: Colbun". Se reclasificó como `Finiquito: Colbun`. La app muestra los finiquitos e indemnizaciones como "Ingresos únicos": cuentan en el neto pero no en la tasa de ahorro, y en el gráfico mensual van en otro color.
+Un finiquito estaba como sueldo. Se reclasificó como `Finiquito: <empleador>`. La app muestra los finiquitos e indemnizaciones como "Ingresos únicos": cuentan en el neto pero no en la tasa de ahorro, y en el gráfico mensual van en otro color.
 
 ## 2026-12-08 (3) — Mercado Pago como cuenta de ahorro
 
-Marcos transfiere parte del sueldo a Mercado Pago (le da rentabilidad) y luego lo devuelve al banco. Se corrigió: (a) el "Aviso de transferencia de fondos" del Banco de Chile cuyo destino es Mercado Pago ya no se registra como abono al banco sino con fuente `Mercado Pago`; (b) las transferencias de Mercado Pago a su propia cuenta se registran como `Movimiento interno` (antes se ignoraban); (c) la tasa de patrimonio y el gráfico de movimientos internos usan solo el lado del banco (neto enviado − retirado). Pendiente: los intereses de Mercado Pago no llegan por correo.
+El propietario transfiere parte del sueldo a Mercado Pago (le da rentabilidad) y luego lo devuelve al banco. Se corrigió: (a) el "Aviso de transferencia de fondos" del Banco de Chile cuyo destino es Mercado Pago ya no se registra como abono al banco sino con fuente `Mercado Pago`; (b) las transferencias de Mercado Pago a su propia cuenta se registran como `Movimiento interno` (antes se ignoraban); (c) la tasa de patrimonio y el gráfico de movimientos internos usan solo el lado del banco (neto enviado − retirado). Pendiente: los intereses de Mercado Pago no llegan por correo.
 
 ## 2026-12-08 (2) — Ingresos y Mercado Pago
 
-**Problema:** no entraban los ingresos. El sueldo de Optium lo avisa BCI (banco de origen), no el Banco de Chile; igual con transferencias de personas desde Scotiabank, Falabella, BICE, etc. Tampoco entraban los gastos pagados con saldo de Mercado Pago.
+**Problema:** no entraban los ingresos. El sueldo lo avisa el banco de origen (BCI), no el Banco de Chile; igual con transferencias de personas desde Scotiabank, Falabella, BICE, etc. Tampoco entraban los gastos pagados con saldo de Mercado Pago.
 
 **Hecho:** `gmail-sync/Code.gs` ahora lee avisos de abono de otros bancos (parser genérico: monto, nombre de quien envía y mensaje) y de Mercado Pago (pagos con "Dinero disponible" y transferencias a terceros; se ignoran pagos con tarjeta y transferencias a cuenta propia para no duplicar). Nueva función `recargarDesdeInicio`. En `app.js`, la deduplicación cartola↔correo compara solo dentro de la misma fuente.
 
@@ -184,7 +191,7 @@ Marcos transfiere parte del sueldo a Mercado Pago (le da rentabilidad) y luego l
 
 **Hecho:**
 - Proyecto de Supabase reactivado desde el panel (se podía hasta el 04/06/2027).
-- Análisis de datos: 1.357 movimientos (ene 2025 – abr 2026). La app solo cargaba 1.000; 35 % sin clasificar (471 mov., $4,7M); 26 duplicados ($4,27M) por la misma cartola subida en dos formatos con distinta capitalización; meses distorsionados por montos únicos (prepago CAE $18,7M en abr 2026, ingreso $18,8M en feb 2026).
+- Análisis de datos: la app solo cargaba 1.000 movimientos; un tercio estaba sin clasificar; 26 duplicados por la misma cartola subida en dos formatos con distinta capitalización; meses distorsionados por montos únicos grandes (se separaron como extraordinarios).
 - Base de datos: columnas nuevas en `movimientos` (`origen`, `ref`, `moneda`, `monto_original`), `user_id` con default `auth.uid()` en todas las tablas, índices `idx_movs_user_fecha` e `idx_movs_ref`.
 - 26 duplicados borrados; respaldados en `movimientos_duplicados_respaldo`. Si el duplicado tenía categoría y el original no, se copió la categoría.
 - `app.js`: paginación, `parseMonto`, deduplicación sin distinguir mayúsculas, inserción en lotes, lector de cartola PDF (pdf.js, valida contra el saldo), deduplicación contra correos, resumen con proyección / alzas por categoría / gastos fijos / extraordinarios, botón "Aplicar diccionario", cerrar sesión, recuperar contraseña, manejo de errores, escape de HTML.
@@ -194,7 +201,7 @@ Marcos transfiere parte del sueldo a Mercado Pago (le da rentabilidad) y luego l
 **Decisiones:**
 - Se mantiene como web instalable (PWA) y no APK: se actualiza sola y funciona en PC y celular. Si se necesita Play Store, se empaqueta con Capacitor/Bubblewrap.
 - Se mantiene Supabase como base (no Google Drive/Sheets): ya tiene login, RLS y los datos. Drive queda como opción para respaldos.
-- El sueldo de Optium, el dividendo hipotecario y las comisiones no llegan por correo: se cargan con la cartola PDF mensual.
+- El dividendo hipotecario y las comisiones no llegan por correo: se cargan con la cartola PDF mensual.
 
 ## Pendientes
 

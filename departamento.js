@@ -54,16 +54,16 @@ export function deptoSnapshot(movs, credit, nowMonth) {
   }
 }
 
-const feeName = d => /kastor/i.test(d) ? 'Portal Kastor' : /vista parque/i.test(d) ? 'Edificio Vista Parque' : d
-const purchaseName = m => {
+// Los nombres de comercios y personas vienen de comercios_homologados (Supabase), nunca del código.
+const purchaseName = (m, name) => {
   const d = String(m.descripcion || '')
-  if (m.categoria === 'Crédito Hipotecario (PIE)') return 'Pie (vale vista)'
+  if (m.categoria === 'Crédito Hipotecario (PIE)') return 'Pie'
   if (/corredora/i.test(m.categoria)) return 'Corredora de propiedades'
   if (/tasaci/i.test(d)) return 'Tasación'
-  if (/notar|leiva/i.test(d)) return 'Notaría'
+  if (/notar/i.test(d)) return 'Notaría'
   if (/operacional/i.test(d)) return 'Gastos operacionales del crédito'
-  if (/vale vista/i.test(d)) return 'Comisión vale vista'
-  return d
+  if (/comisi.*vale vista/i.test(d)) return 'Comisión vale vista'
+  return name(m)
 }
 const ufFmt = (n, dec = 1) => 'UF ' + Number(n).toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec })
 const icon = p => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="' + p + '"/></svg>'
@@ -74,6 +74,7 @@ const keyIcon = icon('M14 7a4 4 0 1 1-3.5 6L4 19.5V21h3v-2h2v-2h2l1.5-1.5A4 4 0 
 
 export function renderDepto(root, movs, credit, h) {
   const { fmt, esc, nombreMes, nowMonth } = h
+  const name = typeof h.merchantName === 'function' ? h.merchantName : m => String(m.descripcion || '')
   const s = deptoSnapshot(movs, credit, nowMonth)
   const pct = s.total ? Math.min(100, s.paid / s.total * 100) : 0
   const pctTxt = pct.toLocaleString('es-CL', { maximumFractionDigits: 1 }) + '%'
@@ -93,15 +94,15 @@ export function renderDepto(root, movs, credit, h) {
 
   const divRows = [...s.dividends].reverse().map(m => '<div class="plan-row"><span class="plan-dot" style="background:#8fa8ff"></span><span><b>Cuota ' + m.cuota + (s.total ? ' de ' + s.total : '') + '</b><small>' + esc(date(m.fecha)) + '</small></span><strong>' + fmt(amount(m)) + '</strong></div>').join('')
   const nextTxt = s.remaining ? 'Próximo: cuota ' + (s.paid + 1) + ' · cerca del ' + (s.nextDay ? Number(s.nextDay) + ' de ' : '') + esc(nombreMes(s.nextMonth)) + (s.uf && s.divUF ? ' · ≈ ' + fmt(s.divUF * s.uf) : '') : 'Crédito pagado'
-  const divCard = '<section class="plan-card" id="dep-dividendos"><div class="plan-heading"><span class="plan-icon blue">' + bankIcon + '</span><div><h3>Dividendos</h3><p class="hint">' + nextTxt + '</p></div></div><div class="plan-list">' + (divRows || '<p class="hint">Aún no hay dividendos registrados.</p>') + '</div><p class="plan-note">Los montos son los cargos reales de tu cuenta corriente. El dividendo está en UF (' + (s.divUF ? ufFmt(s.divUF, 4) : '—') + ' desde julio de 2026, incluye seguros de desgravamen e incendio), así que en pesos sube un poco cada mes con la UF. La primera cuota incluyó intereses y seguros del período inicial.</p></section>'
+  const divCard = '<section class="plan-card" id="dep-dividendos"><div class="plan-heading"><span class="plan-icon blue">' + bankIcon + '</span><div><h3>Dividendos</h3><p class="hint">' + nextTxt + '</p></div></div><div class="plan-list">' + (divRows || '<p class="hint">Aún no hay dividendos registrados.</p>') + '</div><p class="plan-note">Los montos son los cargos reales de tu cuenta corriente. El dividendo está en UF (hoy ' + (s.divUF ? ufFmt(s.divUF, 4) : '—') + ', incluye seguros de desgravamen e incendio), así que en pesos sube un poco cada mes con la UF. La primera cuota incluyó intereses y seguros del período inicial.</p></section>'
 
   const maxFee = Math.max(1, ...s.feeMonths.map(x => x.total))
   const bars = s.feeMonths.map(x => '<div class="dep-bar' + (x.key === nowMonth ? ' is-now' : '') + '" title="' + esc(nombreMes(x.key)) + ': ' + fmt(x.total) + '"><i style="height:' + (x.total / maxFee * 100) + '%"></i><span>' + esc(nombreMes(x.key).slice(0, 3)) + '</span></div>').join('')
-  const feeRows = s.fees.slice(0, 24).map(m => '<div class="plan-row"><span class="plan-dot" style="background:#76d4c4"></span><span><b>' + esc(feeName(m.descripcion)) + '</b><small>' + esc(date(m.fecha)) + (m.fuente === 'TC' ? ' · tarjeta de crédito' : ' · transferencia') + '</small></span><strong>' + fmt(amount(m)) + '</strong></div>').join('')
+  const feeRows = s.fees.slice(0, 24).map(m => '<div class="plan-row"><span class="plan-dot" style="background:#76d4c4"></span><span><b>' + esc(name(m)) + '</b><small>' + esc(date(m.fecha)) + (m.fuente === 'TC' ? ' · tarjeta de crédito' : ' · transferencia') + '</small></span><strong>' + fmt(amount(m)) + '</strong></div>').join('')
   const feeCard = '<section class="plan-card" id="dep-gc"><div class="plan-heading"><span class="plan-icon mint">' + buildingIcon + '</span><div><h3>Gastos comunes</h3><p class="hint">Pagos al edificio en los últimos 12 meses.</p></div></div><div class="plan-duo"><div><small>Pagado en 12 meses</small><strong>' + fmt(s.fees12) + '</strong></div><div><small>Promedio mensual</small><strong>' + fmt(s.feeAvg) + '</strong></div></div><div class="dep-bars" role="img" aria-label="Gastos comunes pagados por mes">' + bars + '</div><details class="plan-detail"><summary>Ver pagos (' + s.fees.length + ')</summary><div class="plan-list">' + (feeRows || '<p class="hint">Sin pagos registrados.</p>') + '</div></details><p class="plan-note">Se agrupan por la fecha en que pagaste, no por el mes que cobra el edificio: un mes sin barra suele estar pagado junto con el siguiente.</p></section>'
 
   const purchaseGroups = new Map()
-  for (const m of s.purchaseRows) { const k = purchaseName(m); purchaseGroups.set(k, (purchaseGroups.get(k) || 0) + amount(m)) }
+  for (const m of s.purchaseRows) { const k = purchaseName(m, name);purchaseGroups.set(k, (purchaseGroups.get(k) || 0) + amount(m)) }
   const purchaseList = [...purchaseGroups.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => '<div class="plan-row"><span class="plan-dot" style="background:#c5a3f5"></span><span><b>' + esc(k) + '</b></span><strong>' + fmt(v) + '</strong></div>').join('')
   const c = s.credit
   const ficha = c ? '<div class="dep-facts"><div><small>Precio</small><b>' + ufFmt(c.precio_uf, 0) + '</b></div><div><small>Pie</small><b>' + ufFmt(c.pie_uf) + '</b></div><div><small>Crédito</small><b>' + ufFmt(c.monto_credito_uf) + '</b></div><div><small>Plazo</small><b>' + Math.round(c.plazo_cuotas / 12) + ' años · tasa ' + esc(String(c.tasa_tipo || '').toLowerCase()) + '</b></div><div><small>CAEV</small><b>' + Number(c.caev).toLocaleString('es-CL') + '%</b></div></div>' : ''

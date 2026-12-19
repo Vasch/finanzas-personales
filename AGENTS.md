@@ -4,15 +4,23 @@ Lee este archivo completo antes de tocar el proyecto. Al terminar un cambio, agr
 
 ## Qué es
 
-App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, gastos, ahorro y presupuestos a partir de:
-1. **Avisos en Gmail** (automático, cada 30 min) → `gmail-sync/Code.gs`: Banco de Chile (compras, cargos, giros, transferencias), abonos avisados por otros bancos (BCI = sueldo de Optium, Scotiabank, Falabella, BICE…) y Mercado Pago (pagos con saldo y transferencias a terceros).
+App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahorro y presupuestos a partir de:
+1. **Avisos en Gmail** (automático, cada 30 min) → `gmail-sync/Code.gs`: Banco de Chile (compras, cargos, giros, transferencias), abonos avisados por otros bancos (BCI, Scotiabank, Falabella, BICE…; así llega el sueldo) y Mercado Pago (pagos con saldo y transferencias a terceros).
 2. **Cartolas** subidas a mano en la app: PDF de cuenta corriente (con clave) o XLS de débito / tarjeta.
 
 - App publicada: https://vasch.github.io/finanzas-personales/ (GitHub Pages, rama `main`, sin build).
-- Repo: https://github.com/Vasch/finanzas-personales (público: **nunca** subir claves, contraseñas ni la clave del PDF).
-- Base de datos y login: Supabase, proyecto `finanzas-personales` (ref `wdwlacdxlvrlthognfzn`), org Vasch, plan gratis.
-- Usuario de la app: marcosvasch@gmail.com (user_id `cf94db6b-5c37-4943-936b-331e788200c9`).
-- Script de Gmail: proyecto Apps Script "Finanzas sync" en la cuenta marcosvasch@gmail.com.
+- Repo: https://github.com/Vasch/finanzas-personales (**público**; ver "Privacidad" abajo).
+- Base de datos y login: Supabase, proyecto `finanzas-personales` (ref `wdwlacdxlvrlthognfzn`), plan gratis. La URL y la clave publicable (`sb_publishable_…`) pueden estar en el código: los datos los protege el login + RLS.
+- Script de Gmail: proyecto Apps Script "Finanzas sync" en la cuenta Gmail del propietario; su clave secreta, `USER_ID` y `TITULAR` viven en las Propiedades del script.
+- Contexto personal (cuentas, personas, empleadores, montos, departamento): página privada de Notion "App Finanzas Personales". Nunca en el repo.
+
+## Privacidad (el repo es público)
+
+- El código y la documentación del repo deben servir a cualquier persona: **sin** nombres de personas, correos, RUT, números de cuenta o tarjeta, empleadores, direcciones, montos reales, claves ni la clave del PDF.
+- Lo personal vive en Supabase (tablas con RLS: `movimientos`, `diccionario`, `comercios_homologados`, `categorias`, `credito_hipotecario`, …) o en Notion privado.
+- Nombres de comercios o personas en la interfaz: siempre desde `comercios_homologados` (`merchantName`), no escritos en el código.
+- Reglas de clasificación concretas (por ejemplo, un comercio → una categoría): en la tabla `diccionario`, no en el código.
+- La bitácora describe cambios en términos generales ("se clasificaron comercios confirmados por el propietario"); los detalles van a Notion.
 
 ## Archivos
 
@@ -61,11 +69,11 @@ App personal de finanzas de Marcos (Chile, Banco de Chile). Muestra ingresos, ga
 - **Paginación:** Supabase devuelve máx. 1000 filas; usar `traerTodo()` en `app.js`.
 - **Montos:** usar `parseMonto()` (entiende `1.234.567`, `$ 1.234`, `1.234,50`).
 - **Duplicados:** la clave de un movimiento es `fecha|DESCRIPCIÓN EN MAYÚSCULAS|cargo|abono|fuente` (`claveMov`). Al subir una cartola, lo que ya llegó por correo (mismo monto y sentido, ±3 días) se salta (`buscarGemeloCorreo`).
-- **Fuentes:** `Débito` (cuenta corriente Banco de Chile 0604, incluye abonos de otros bancos), `TC` (tarjeta de crédito), `Mercado Pago` (saldo de Mercado Pago). La deduplicación cartola↔correo solo compara movimientos de la misma fuente.
+- **Fuentes:** `Débito` (cuenta corriente Banco de Chile, incluye abonos de otros bancos), `TC` (tarjeta de crédito), `Mercado Pago` (saldo de Mercado Pago). La deduplicación cartola↔correo solo compara movimientos de la misma fuente.
 - **Mercado Pago = cuenta de ahorro** (rentabilidad). Banco→MP y MP→banco son `Movimiento interno` (categoría `Movimiento Cuenta Mercado Pago`). El lado MP de cada traspaso se guarda con `fuente = 'Mercado Pago'` y la app lo excluye del cálculo de ahorro y del gráfico de movimientos internos para no contar dos veces. El aviso "Aviso de transferencia de fondos" del Banco de Chile también llega cuando el destino es Mercado Pago: se guarda con fuente `Mercado Pago`, no como abono al banco.
-- **Reembolsos:** `tipo = Ingreso` con categoría que empieza con `Reembolso` (categoría `Reembolsos`: alguien le devuelve algo que Marcos compró para esa persona) no cuentan como ingreso: se restan del gasto (`esReembolso`). Lo que Marcos le paga a alguien por cosas suyas que esa persona compró con su tarjeta o promoción va como `Compras vía terceros` · Prescindible. Categorías genéricas (sin nombres) para reutilizarlas con cualquier persona; hoy aplican a la mamá (Gubitza). Los traspasos grandes con ella (préstamos, ~$1-2M) quedan como `Movimiento interno`.
-- **Ingresos únicos:** categorías que empiezan con `Finiquito` o `Indemnizaci` se muestran aparte y no cuentan en la tasa de ahorro (`esIngresoExtra`). El finiquito de Colbún ($18.778.527, 11/02/2026) está como `Finiquito: Colbun`.
-- **Sueldo:** desde 2026 viene de Optium Energía SpA vía BCI (`TRASPASO DE:OPTIUM ENERGIA SPA` → `Sueldo: Optium`). Antes era Colbún (`Sueldo: Colbun`).
+- **Reembolsos:** `tipo = Ingreso` con categoría que empieza con `Reembolso` (categoría `Reembolsos`: alguien le devuelve algo que el propietario compró para esa persona) no cuentan como ingreso: se restan del gasto (`esReembolso`). Lo que el propietario le paga a alguien por cosas suyas que esa persona compró con su tarjeta o promoción va como `Compras vía terceros` · Prescindible. Categorías genéricas (sin nombres) para reutilizarlas con cualquier persona. Los préstamos de ida y vuelta con familiares quedan como `Movimiento interno`.
+- **Ingresos únicos:** categorías que empiezan con `Finiquito` o `Indemnizaci` se muestran aparte y no cuentan en la tasa de ahorro (`esIngresoExtra`). Formato `Finiquito: <empleador>`.
+- **Ingresos del trabajo:** categorías `Sueldo: <empleador>`, `Bono: <empleador>` y `Aguinaldo: <empleador>` (tabla `categorias`). El sueldo llega como `TRASPASO DE:<empleador>` y la regla está en `diccionario`; bonos y aguinaldos se separan del sueldo para no inflar el ingreso habitual.
 - **Descripciones de correos** imitan las de la cartola (`TRASPASO A:Nombre`, `PAGO:Comercio`, `GIRO CAJERO AUTOMATICO`, `PAGO TARJETA DE CREDITO …`) para que el diccionario sirva para ambos.
 - **Extraordinarios:** gastos ≥ `UMBRAL_EXTRAORDINARIO` (1.000.000) no cuentan en el "gasto normal" del mes.
 - **HTML:** todo texto que venga de datos pasa por `esc()` antes de ir a `innerHTML`.

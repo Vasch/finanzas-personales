@@ -4,7 +4,7 @@ import { summarize, renderOverview, renderTrend } from './overview.js?v=3'
 import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy, typeMix, mixMarkup, renderOpportunity, installTaxonomy, resetTaxonomy, availableLeaves, metadataFor } from './taxonomy.js?v=8'
 import { renderPlanning, resetPlanning } from './planning.js?v=1'
 import { merchantName, merchantKey } from './category-explorer.js?v=8'
-import { renderDepto } from './departamento.js?v=1'
+import { renderDepto } from './departamento.js?v=2'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -148,7 +148,10 @@ async function renderDeptoTab(){
  try{const {data,error}=await sb.from('credito_hipotecario').select('*').eq('user_id',owner).maybeSingle();if(error)throw error;credit=data}
  catch(e){console.warn('Crédito hipotecario:',e)}
  if(state.userId!==owner)return;
- renderDepto(root,state.movs,credit,{fmt,esc,nombreMes,nowMonth:mesLocal()});
+ let aliases=new Map();
+ try{aliases=await loadMerchantAliases(owner)}catch(e){console.warn('Homologaciones:',e)}
+ if(state.userId!==owner)return;
+ renderDepto(root,state.movs,credit,{fmt,esc,nombreMes,nowMonth:mesLocal(),merchantName:m=>merchantName(m,aliases)});
 }
 async function renderPlan(){
  const root=document.getElementById('planning-content'),owner=state.userId,seq=++state.planningSequence;

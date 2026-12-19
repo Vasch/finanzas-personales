@@ -11,7 +11,7 @@ Un Google Apps Script que corre en tu cuenta de Google cada 30 minutos, lee los 
 | Aviso de transferencia de fondos | `TRASPASO DE:<nombre>` (abono) |
 | Pago de Comercios (Servipag) | `PAGO EN SERVIPAG.COM* <cuentas>` |
 | Pago de Tarjeta de Crédito | `PAGO TARJETA DE CREDITO` (excluido, no es gasto) |
-| Abono desde otro banco (BCI, Scotiabank, Falabella, BICE, Santander, BancoEstado, Itaú…) | `TRASPASO DE:<nombre> (<mensaje>)` (abono). Así entra el sueldo de Optium (BCI) |
+| Abono desde otro banco (BCI, Scotiabank, Falabella, BICE, Santander, BancoEstado, Itaú…) | `TRASPASO DE:<nombre> (<mensaje>)` (abono). Así entra un sueldo pagado desde otro banco |
 | Mercado Pago: pago aprobado con *Dinero disponible* | `MERCADOPAGO*<comercio>`, fuente `Mercado Pago` (si se pagó con tarjeta se ignora: ya llega el aviso de la tarjeta) |
 | Mercado Pago: transferencia enviada a terceros | `TRASPASO A:<nombre>`, fuente `Mercado Pago` (a tu propia cuenta se ignora) |
 
@@ -23,11 +23,14 @@ Tras agregar un tipo de correo nuevo, ejecuta `recargarDesdeInicio` para revisar
 
 ## Instalación (una vez, ~5 minutos)
 
-1. Entra a [script.google.com](https://script.google.com) con marcosvasch@gmail.com → **Nuevo proyecto**. Ponle de nombre "Finanzas sync".
+1. Entra a [script.google.com](https://script.google.com) con la cuenta de Gmail donde llegan los avisos del banco → **Nuevo proyecto**. Ponle de nombre "Finanzas sync".
 2. Borra el contenido de `Código.gs` y pega el contenido de `Code.gs`. Guarda.
 3. En Supabase → Project Settings → **API Keys** → copia la **secret key** (`sb_secret_...`).
-4. En Apps Script → ⚙ Configuración del proyecto → **Propiedades del script** → agrega `SUPABASE_SECRET_KEY` con esa clave.
+4. En Apps Script → ⚙ Configuración del proyecto → **Propiedades del script** → agrega:
+   - `SUPABASE_SECRET_KEY`: esa clave.
+   - `USER_ID`: tu id de usuario en Supabase (Authentication → Users).
+   - `TITULAR`: tu nombre y apellido como aparecen en Mercado Pago (para reconocer traspasos a tu propia cuenta).
 5. Vuelve al editor, elige la función **`probar`** y ejecútala. Google te pedirá permisos (Gmail y conexiones externas): acéptalos. En el registro verás cómo se lee cada correo; no guarda nada.
 6. Elige la función **`instalar`** y ejecútala. Crea el disparador cada 30 min y hace la primera carga (correos desde el 21/04/2026).
 
-La secret key da acceso total a la base de datos: queda solo en las propiedades del script de tu cuenta, nunca en el código ni en GitHub.
+La secret key da acceso total a la base de datos: queda solo en las propiedades del script de tu cuenta, nunca en el código ni en GitHub. Lo mismo para `USER_ID` y `TITULAR`: el repositorio es público.
