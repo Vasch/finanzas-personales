@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-19 — Simulación fuera del Resumen
+
+- El panel "¿Dónde puedes reducir gastos?" (reducción simulada) pasa del Resumen a una pestaña nueva "Simular".
+- Por qué: Marcos quiere ver sus gastos reales primero al abrir la app; la simulación es hipotética y no debe ocupar el inicio.
+- Al tocar una categoría en Simular, la app vuelve al Resumen con esa categoría seleccionada.
+- Regla para cualquier asistente: el Resumen muestra solo datos reales; escenarios e hipótesis van en Simular.
+
 ## 2026-12-08 — Catálogo dinámico y centro de planificación
 
 - Catálogo autenticado desde tabla de categorías, con respaldo local, grupos y familias de subcategorías dinámicos, selector de hojas actualizado y limpieza de sesión. Sin cambios a datos ni esquema.

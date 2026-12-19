@@ -44,7 +44,7 @@
       <button class="nav-btn active" data-tab="inicio"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Resumen</span></button>
       <button class="nav-btn" data-tab="movimientos"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h14m-4-4 4 4-4 4M17 17H3m4-4-4 4 4 4"/></svg><span>Movimientos</span></button>
       <button class="nav-btn" data-tab="diccionario"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14M8 7h8m-8 4h6"/></svg><span>Diccionario</span></button>
-      <button class="nav-btn" data-tab="planificar"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3"/></svg><span>Planificar</span></button><button class="nav-btn" data-tab="presupuestos"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-5 5h2"/></svg><span>Presupuestos</span></button>
+      <button class="nav-btn" data-tab="planificar"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3"/></svg><span>Planificar</span></button><button class="nav-btn" data-tab="simular"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg><span>Simular</span></button><button class="nav-btn" data-tab="presupuestos"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-5 5h2"/></svg><span>Presupuestos</span></button>
     </nav>
     <div class="sidebar-footer"><span class="workspace-label">GESTIÓN PERSONAL · CLP</span><button id="logout-btn" class="btn-small"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Cerrar sesión</span></button></div>
   </header>
@@ -56,7 +56,7 @@
         <div><p class="eyebrow">MI ESPACIO · FINANZAS PERSONALES</p><h2 class="page-title">Resumen financiero.</h2><p class="page-description">Comprende tus gastos y organiza tus finanzas en una sola vista.</p></div>
         <div class="period-control"><label for="f-mes-inicio">Período de análisis</label><select id="f-mes-inicio"><option value="">Todos los meses</option></select></div>
       </div>
-      <div id="radar-financiero" aria-live="polite"></div><section id="opportunity-panel" class="card op-panel" aria-label="Escenario de reducción de gastos"></section>
+      <div id="radar-financiero" aria-live="polite"></div>
       <div class="st-heading"><div><p class="eyebrow">01 / GASTOS</p><h2>¿Dónde va tu dinero?</h2></div><p class="hint">Explora cada categoría, comercio y compra.</p></div>
       <section id="category-hierarchy" class="tax-panel" aria-label="Mapa de categorías"></section>
       <details class="legacy-detail st-details spending-detail"><summary>Más gráficos de categorías y tipo de gasto</summary><div class="st-spending">
@@ -118,6 +118,10 @@
     <section id="tab-planificar" class="tab">
       <div class="dashboard-heading"><div><p class="eyebrow">TU DINERO / PRÓXIMOS PASOS</p><h2 class="page-title">Planificación.</h2><p class="page-description">Anticipa compromisos y entiende tus gastos especiales.</p></div></div>
       <div id="planning-content" aria-live="polite"></div>
+    </section>
+    <section id="tab-simular" class="tab">
+      <div class="dashboard-heading"><div><p class="eyebrow">ESCENARIOS / HIPOTÉTICO</p><h2 class="page-title">Simular.</h2><p class="page-description">Prueba cuánto cambiaría tu gasto si reduces lo prescindible. No modifica tus datos.</p></div></div>
+      <section id="opportunity-panel" class="card op-panel" aria-label="Escenario de reducción de gastos"></section>
     </section>
     <section id="tab-presupuestos" class="tab">
       <div class="dashboard-heading"><div><p class="eyebrow">GESTIÓN FINANCIERA</p><h2 class="page-title">Presupuestos</h2><p class="page-description">Controla tus límites de gasto mensuales.</p></div></div>

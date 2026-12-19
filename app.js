@@ -561,7 +561,7 @@ function renderInicio() {
   renderChartMensual(state.movs)
   renderTrend(document.getElementById('trend-insights'),state.movs,{esGasto,esExtra,esIngresoNormal,esIngresoExtra,esReembolso,montoIngreso},{fmt,esc,nombreMes,selected:state.mesSeleccionado,nowMonth:mesLocal(),onMonth:key=>{state.mesSeleccionado=key;renderInicio();document.getElementById('f-mes-inicio').scrollIntoView({behavior:'smooth',block:'center'})}})
   renderChartCategoria(movs)
-  renderOpportunity(document.getElementById('opportunity-panel'),state.movs,state.mesSeleccionado,{esGasto,esExtra},{fmt,esc,nombreMes,onCategory:id=>{state.categoryFocus=id;renderChartCategoria(movs);document.querySelector('.tax-detail')?.scrollIntoView({behavior:'smooth',block:'start'})}})
+  renderOpportunity(document.getElementById('opportunity-panel'),state.movs,state.mesSeleccionado,{esGasto,esExtra},{fmt,esc,nombreMes,onCategory:id=>{state.categoryFocus=id;irATab('inicio');renderChartCategoria(movs);document.querySelector('.tax-detail')?.scrollIntoView({behavior:'smooth',block:'start'})}})
   renderChartIngresos(movs)
   renderChartInterno(movs)
   renderTopMovs(movs)
