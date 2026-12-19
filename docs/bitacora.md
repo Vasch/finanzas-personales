@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-19 — Cuadre con el banco
+
+- Tabla nueva `saldos_banco` (RLS por dueño) con los saldos reales que informa el propietario.
+- Tarjeta "Cuadre con el banco" en Resumen (`saldos.js`): último saldo real, neto de movimientos de la cuenta corriente desde esa fecha y saldo estimado hoy. Con dos saldos, muestra si cuadra o cuánto falta registrar. El propietario puede ingresar el saldo del día desde la misma tarjeta.
+- Primer saldo cargado por Claude desde un pantallazo; el último movimiento registrado coincide con el último del banco.
+- Por qué: detectar movimientos que no llegaron por correo ni cartola.
+
 ## 2026-12-19 — Privacidad del repositorio público
 
 - Se sacaron del código y la documentación los datos personales (correo, cuenta, personas, empleadores, montos y nombres del departamento). Ahora viven en Supabase (tablas con RLS) o en la página privada de Notion.

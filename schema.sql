@@ -97,3 +97,22 @@ revoke all on public.credito_hipotecario from public, anon;
 grant select, insert, update, delete on public.credito_hipotecario to authenticated;
 drop policy if exists credito_solo_dueno on public.credito_hipotecario;
 create policy credito_solo_dueno on public.credito_hipotecario for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
+
+-- Saldos reales informados por el propietario, para cuadrar la app con el banco
+create table if not exists public.saldos_banco (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  fuente text not null,            -- misma fuente que movimientos (p. ej. 'Débito')
+  fecha date not null,             -- día del saldo; los movimientos de ese día se dan por incluidos
+  capturado_en timestamptz,
+  saldo bigint not null,
+  nota text,
+  created_at timestamptz default now()
+);
+create index if not exists saldos_banco_user_fuente_fecha on public.saldos_banco(user_id, fuente, fecha);
+alter table public.saldos_banco enable row level security;
+revoke all on public.saldos_banco from public, anon;
+grant select, insert, update, delete on public.saldos_banco to authenticated;
+grant usage, select on sequence public.saldos_banco_id_seq to authenticated;
+drop policy if exists saldos_solo_dueno on public.saldos_banco;
+create policy saldos_solo_dueno on public.saldos_banco for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);

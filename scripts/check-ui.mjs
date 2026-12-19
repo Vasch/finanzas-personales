@@ -76,3 +76,19 @@ assert.equal(dep.paid,4);assert.equal(dep.remaining,296);assert.equal(dep.divide
 assert.equal(dep.uf,40000);assert.equal(dep.remainingUF,2664);assert.equal(dep.purchaseTotal,1000);assert.equal(dep.fees12,120000);
 assert.ok(html.includes('id="depto-content"'));assert.ok(app.includes('renderDeptoTab()'));assert.ok(schema.includes('public.credito_hipotecario'));
 console.log('OK: departamento, cuotas restantes y costos de compra');
+
+// Cuadre con el banco (datos inventados)
+{
+  const { cuadreBanco } = await import('../saldos.js')
+  const movs = [
+    { fecha: '2030-01-05', fuente: 'Débito', cargo: 100, abono: 0 },
+    { fecha: '2030-01-10', fuente: 'Débito', cargo: 0, abono: 50 },
+    { fecha: '2030-01-10', fuente: 'Mercado Pago', cargo: 999, abono: 0 },
+    { fecha: '2030-01-20', fuente: 'Débito', cargo: 30, abono: 0 },
+  ]
+  const uno = cuadreBanco(movs, [{ fuente: 'Débito', fecha: '2030-01-05', saldo: 1000 }])
+  if (uno.estimado !== 1020 || uno.countDesde !== 2 || uno.tramos.length) throw new Error('cuadre: estimado ' + uno.estimado)
+  const dos = cuadreBanco(movs, [{ fuente: 'Débito', fecha: '2030-01-05', saldo: 1000 }, { fuente: 'Débito', fecha: '2030-01-15', saldo: 1040 }])
+  if (dos.tramos[0].diff !== -10 || dos.estimado !== 1010) throw new Error('cuadre: diferencia ' + dos.tramos[0].diff)
+  console.log('OK: cuadre con el banco')
+}

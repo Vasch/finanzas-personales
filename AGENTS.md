@@ -17,7 +17,7 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 ## Privacidad (el repo es público)
 
 - El código y la documentación del repo deben servir a cualquier persona: **sin** nombres de personas, correos, RUT, números de cuenta o tarjeta, empleadores, direcciones, montos reales, claves ni la clave del PDF.
-- Lo personal vive en Supabase (tablas con RLS: `movimientos`, `diccionario`, `comercios_homologados`, `categorias`, `credito_hipotecario`, …) o en Notion privado.
+- Lo personal vive en Supabase (tablas con RLS: `movimientos`, `diccionario`, `comercios_homologados`, `categorias`, `credito_hipotecario`, `saldos_banco`, …) o en Notion privado.
 - Nombres de comercios o personas en la interfaz: siempre desde `comercios_homologados` (`merchantName`), no escritos en el código.
 - Reglas de clasificación concretas (por ejemplo, un comercio → una categoría): en la tabla `diccionario`, no en el código.
 - La bitácora describe cambios en términos generales ("se clasificaron comercios confirmados por el propietario"); los detalles van a Notion.
@@ -30,6 +30,7 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 | `app.js` | Toda la lógica (módulo ES). Secciones marcadas con `// ----------`. |
 | `styles.css` | Estilos (tema oscuro, variables CSS en `:root`). |
 | `sw.js` / `manifest.json` | PWA instalable. El service worker va a red primero y usa caché solo sin conexión. |
+| `saldos.js` / `saldos.css` | Tarjeta "Cuadre con el banco" en Resumen: saldo real informado, neto de movimientos posteriores, saldo estimado y diferencia entre dos saldos. |
 | `departamento.js` / `departamento.css` | Pestaña "Depto": dividendos pagados y restantes, gastos comunes y costos de compra (solo lectura). |
 | `schema.sql` | Esquema completo de Supabase para recrear la base. |
 | `gmail-sync/Code.gs` | Apps Script que lee correos del banco y los inserta en Supabase. |
@@ -41,6 +42,7 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 - `diccionario`: `codigo` (texto que aparece en la descripción) → `categoria` + `tipo`. Único por (`codigo`, `user_id`).
 - `presupuestos`: `categoria`, `limite_mensual`, `alerta_porcentaje`.
 - `archivos_subidos`: registro de cada cartola subida.
+- `saldos_banco`: saldos reales que informa el propietario (en la app o a un asistente con un pantallazo). Una fila por saldo: `fuente` (igual que en movimientos), `fecha`, `saldo`. Cuadre: saldo anterior + Σ(abono − cargo) de esa fuente con fecha posterior y hasta el nuevo saldo; los movimientos del mismo día del saldo se dan por incluidos. Una diferencia negativa = faltan cargos; positiva = faltan abonos o hay cargos duplicados. Nunca guardar números de cuenta.
 - `credito_hipotecario`: una fila por usuario con las condiciones del crédito (plazo en cuotas, primera cuota, dividendo en UF, cuotas pagadas y saldo en UF a `fecha_ref`). Se actualiza a mano con cada Comunicación Trimestral del banco (PDF con clave). No guardar números de operación ni de cuenta. La pestaña Depto suma a `cuotas_pagadas_ref` los dividendos de `movimientos` posteriores a `fecha_ref`.
 - `movimientos_duplicados_respaldo`: 26 duplicados borrados el 08/12/2026 (respaldo, se puede eliminar más adelante).
 
