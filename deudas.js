@@ -38,12 +38,18 @@ export function renderDeudas(root, s, h) {
     const filas = d.pagos.map(p => `<li><span>${esc(p.descripcion)}</span><small>${esc(fecha(p.fecha))}</small><b>${esc(fmt(p.monto))}</b></li>`).join('')
     const saldoTxt = saldado ? fmt(0) : d.saldo != null ? fmt(d.saldo) : 'Por confirmar'
     return `<article class="deu-card ${saldado ? 'ok' : 'open'}">
-      <div class="deu-head"><div><h3>${esc(d.nombre)}</h3><small>${saldado && d.fecha_cierre ? 'Saldado el ' + esc(fecha(d.fecha_cierre)) : d.saldo_fecha ? 'Saldo al ' + esc(fecha(d.saldo_fecha)) : 'Vigente'}</small></div><span class="deu-pill">${saldado ? '✓ Saldado' : '● Vigente'}</span></div>
+      <div class="deu-head"><div><h3>${esc(d.nombre)}</h3><small>${saldado && d.fecha_cierre ? 'Saldado el ' + esc(fecha(d.fecha_cierre)) : d.saldo_fecha ? 'Saldo al ' + esc(fecha(d.saldo_fecha)) + (d.cuota_unidad ? ', en pesos al valor ' + esc(d.cuota_unidad) + ' de ese día' : '') : 'Vigente'}</small></div><span class="deu-pill">${saldado ? '✓ Saldado' : '● Vigente'}</span></div>
       <div class="deu-kpis">
         <div><small>Saldo pendiente</small><strong class="${saldado ? 'pos' : d.saldo == null ? 'warn' : ''}">${esc(saldoTxt)}</strong></div>
         <div><small>Pagos registrados${d.desde ? ' desde ' + esc(fecha(d.desde)) : ''}</small><strong>${esc(fmt(d.total))}</strong><span>${d.pagos.length} pago${d.pagos.length === 1 ? '' : 's'}</span></div>
-        ${d.cuota_anual != null ? `<div><small>Obligación anual ${esc(d.cuota_anual_anio)}</small><strong>${esc(fmt(d.cuota_anual))}</strong><span>Pagado ${esc(d.cuota_anual_anio)}: ${esc(fmt(d.pagadoAnioCuota || 0))}${(d.pagadoAnioCuota || 0) >= d.cuota_anual ? ' ✓' : ''}</span></div>` : ''}
+        ${d.cuota_anual != null ? `<div><small>Próxima cuota${d.proximo_vencimiento ? ' · vence ' + esc(fecha(d.proximo_vencimiento)) : ''}</small><strong>${esc(fmt(d.cuota_anual))}</strong><span>${d.cuota_en_unidad != null ? esc(Number(d.cuota_en_unidad).toLocaleString('es-CL', { maximumFractionDigits: 3 })) + ' ' + esc(d.cuota_unidad || '') + ' · ' : ''}valor de hoy</span></div>` : ''}
       </div>
+      ${d.cuotas_restantes != null ? (() => {
+        const tot = (d.cuotas_pagadas || 0) + d.cuotas_restantes, ok = d.cuotas_pagadas || 0
+        const y0 = d.proximo_vencimiento ? Number(d.proximo_vencimiento.slice(0, 4)) - ok : null
+        const celdas = Array.from({ length: tot }, (_, i) => `<span class="${i < ok ? 'paid' : ''}" title="${y0 ? y0 + i : ''}">${y0 ? String(y0 + i).slice(2) : ''}</span>`).join('')
+        return `<p class="saldo-sub">Cuotas: ${ok} pagadas · ${d.cuotas_restantes} por pagar${d.ultimo_vencimiento ? ' · última ' + esc(fecha(d.ultimo_vencimiento)) : ''}</p><div class="deu-cuotas">${celdas}</div>`
+      })() : ''}
       ${grandes.length ? `<p class="saldo-sub">${saldado ? 'Pagos de cierre' : 'Pagos grandes'}</p><ul class="deu-list">${grandes.map(p => `<li><span>${esc(p.descripcion)}</span><small>${esc(fecha(p.fecha))}</small><b>${esc(fmt(p.monto))}</b></li>`).join('')}</ul>` : ''}
       ${anios.length ? `<p class="saldo-sub">Pagado por año</p><div class="deu-years">${barras}</div>` : ''}
       ${d.nota ? `<p class="deu-note">${esc(d.nota)}</p>` : ''}

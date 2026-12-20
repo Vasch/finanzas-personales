@@ -9,7 +9,7 @@ import { cuadreBanco, renderCuadre } from './saldos.js?v=3'
 import { renderAjustes } from './ajustes.js?v=1'
 import { mpResumen, renderMP } from './mercadopago.js?v=2'
 import { inversionesSnapshot, renderInversiones } from './inversiones.js?v=1'
-import { deudasSnapshot, renderDeudas } from './deudas.js?v=1'
+import { deudasSnapshot, renderDeudas } from './deudas.js?v=2'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'

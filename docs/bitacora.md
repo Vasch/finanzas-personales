@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (5) — Fondo Solidario con saldo real
+
+- `deudas` suma columnas de cuotas (pagadas, restantes, unidad, valor en unidad, próximo y último vencimiento). Saldo del Fondo Solidario cargado desde la consulta oficial (detalles en Notion).
+- La tarjeta muestra la próxima cuota con su valor en UTM y una grilla de cuotas pagadas/por pagar.
+
 ## 2026-12-20 (4) — Pestaña Deudas universitarias
 
 - Pedido del propietario vía Notion (tarea asignada a Claude). Tabla `deudas` (RLS) con estado/saldo por deuda; pagos tomados de `movimientos` por categoría (CAE, Fondo Solidario), sin duplicar.
