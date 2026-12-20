@@ -32,3 +32,25 @@
 .saldo-split div{padding:10px 12px;border-radius:12px;background:rgba(9,15,28,.35)}
 .saldo-split small{display:block;font-size:11px;color:#9fb1cc}
 .saldo-split b{display:block;margin-top:3px;font-size:17px;font-variant-numeric:tabular-nums;color:#eff4ff}
+.mp-card{margin:0 0 16px;padding:22px;border:1px solid #3d5a7a;border-radius:20px;background:linear-gradient(130deg,#18293f,#13202f)}
+.mp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mp-head h2{margin:6px 0 12px;font-size:20px;color:#eff4ff}
+.mp-live{font-size:12px;color:#7fd1a4;white-space:nowrap}
+.mp-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mp-kpi{padding:12px 14px;border-radius:14px;background:rgba(9,15,28,.35);min-width:0}
+.mp-kpi small{display:block;font-size:11px;color:#9fb1cc}
+.mp-kpi strong{display:block;margin:4px 0 2px;font-size:22px;font-variant-numeric:tabular-nums;color:#eff4ff}
+.mp-kpi span{display:block;font-size:11px;color:#9fb1cc;line-height:1.35}
+.mp-kpi.accent strong{color:#7fd1a4}
+.mp-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:90px;padding:4px 0}
+.mp-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.mp-bar span{display:block;width:100%;max-width:22px;border-radius:5px 5px 2px 2px;background:#7fd1a4}
+.mp-bar small{font-size:10px;color:#9fb1cc}
+.mp-list{list-style:none;margin:0;padding:0}
+.mp-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(64,87,124,.45);font-size:14px}
+.mp-list li:last-child{border-bottom:0}
+.mp-list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e3eaf6}
+.mp-list small{font-size:12px;color:#9fb1cc}
+.mp-list b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mp-card .pos{color:#7fd1a4}.mp-card .neg{color:#f2a3a3}
+@media(max-width:760px){.mp-card{padding:18px;border-radius:16px}.mp-kpis{grid-template-columns:1fr}.mp-kpi{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:10px}.mp-kpi strong{margin:0;font-size:19px;grid-row:1/3;grid-column:2;text-align:right}.mp-kpi span{grid-column:1}}

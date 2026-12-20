@@ -7,6 +7,7 @@ import { merchantName, merchantKey } from './category-explorer.js?v=8'
 import { renderDepto } from './departamento.js?v=2'
 import { cuadreBanco, renderCuadre } from './saldos.js?v=3'
 import { renderAjustes } from './ajustes.js?v=1'
+import { mpResumen, renderMP } from './mercadopago.js?v=1'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -573,7 +574,17 @@ async function renderCuadreBanco(){
   try{aliases=await loadMerchantAliases(owner)}catch(e){console.warn('Homologaciones:',e)}
   if(state.userId!==owner)return
   const mp=saldos.filter(x=>x.fuente==='Mercado Pago').sort((a,b)=>(a.fecha+(a.capturado_en||'')).localeCompare(b.fecha+(b.capturado_en||''))).at(-1)
-  renderCuadre(root,cuadreBanco(state.movs,saldos,'Débito'),{fmt,esc,mp:mp?{saldo:Number(mp.saldo),fecha:mp.fecha}:null,merchantName:m=>merchantName(m,aliases),onAll:()=>{irATab('movimientos');document.getElementById('f-mes').value='';document.getElementById('f-group').value='';updateLeafOptions('');document.getElementById('f-texto').value='';document.getElementById('f-tipo').value='';aplicarFiltros()},onSave:async monto=>{
+  let mpRows=null
+  try{const {data:est}=await sb.from('integraciones').select('conectado').eq('user_id',owner).eq('proveedor','mercadopago').maybeSingle();if(est?.conectado){const {data,error}=await sb.from('mp_reporte').select('fecha,tipo,descripcion,monto_neto,datos').eq('user_id',owner).limit(5000);if(error)throw error;mpRows=data||[]}}catch(e){console.warn('Mercado Pago:',e)}
+  if(state.userId!==owner)return
+  const mpData=mpRows?mpResumen(mpRows,mp,mesLocal().slice(0,7)):null
+  renderMP(document.getElementById('mp-panel'),mpData,{fmt,esc,onSaldo:async monto=>{
+    const ahora=new Date(),fecha=ahora.toLocaleDateString('en-CA',{timeZone:'America/Santiago'})
+    const {error}=await sb.from('saldos_banco').insert({user_id:owner,fuente:'Mercado Pago',fecha,capturado_en:ahora.toISOString(),saldo:monto,nota:'Ingresado en la app'})
+    if(error)throw error
+    await renderCuadreBanco()
+  }})
+  renderCuadre(root,cuadreBanco(state.movs,saldos,'Débito'),{fmt,esc,mp:mpData?.saldo?{saldo:mpData.saldo.estimado,fecha:mpData.saldo.fecha}:(mp?{saldo:Number(mp.saldo),fecha:mp.fecha}:null),merchantName:m=>merchantName(m,aliases),onAll:()=>{irATab('movimientos');document.getElementById('f-mes').value='';document.getElementById('f-group').value='';updateLeafOptions('');document.getElementById('f-texto').value='';document.getElementById('f-tipo').value='';aplicarFiltros()},onSave:async monto=>{
     const ahora=new Date(),fecha=mesLocal().slice(0,7)+'-'+String(ahora.getDate()).padStart(2,'0')
     const {error}=await sb.from('saldos_banco').insert({user_id:owner,fuente:'Débito',fecha,capturado_en:ahora.toISOString(),saldo:monto,nota:'Ingresado en la app'})
     if(error)throw error

@@ -116,3 +116,17 @@ grant select, insert, update, delete on public.saldos_banco to authenticated;
 grant usage, select on sequence public.saldos_banco_id_seq to authenticated;
 drop policy if exists saldos_solo_dueno on public.saldos_banco;
 create policy saldos_solo_dueno on public.saldos_banco for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
+
+-- Mercado Pago (ver supabase/functions/mercadopago). El token vive en un esquema no expuesto a la API.
+create schema if not exists privado;
+revoke all on schema privado from public, anon, authenticated;
+create table if not exists privado.mp_conexion (user_id uuid primary key references auth.users(id) on delete cascade, access_token text not null, mp_user_id text, conectado_en timestamptz default now(), ultimo_reporte_pedido timestamptz);
+create table if not exists privado.mp_archivos (user_id uuid references auth.users(id) on delete cascade, file_name text, importado_en timestamptz default now(), filas int, primary key (user_id, file_name));
+create table if not exists privado.config (k text primary key, v text not null); -- 'cron': clave aleatoria que usa pg_cron
+create table if not exists public.integraciones (user_id uuid not null references auth.users(id) on delete cascade, proveedor text not null, conectado boolean not null default false, ultimo_sync timestamptz, ultimo_error text, detalle text, primary key (user_id, proveedor));
+alter table public.integraciones enable row level security;
+create policy integraciones_lee_dueno on public.integraciones for select to authenticated using ((select auth.uid())=user_id);
+create table if not exists public.mp_reporte (user_id uuid not null references auth.users(id) on delete cascade, source_id text not null, tipo text not null, fecha timestamptz, descripcion text, monto_bruto numeric, monto_neto numeric, datos jsonb, archivo text, creado timestamptz default now(), primary key (user_id, source_id, tipo));
+alter table public.mp_reporte enable row level security;
+create policy mp_reporte_lee_dueno on public.mp_reporte for select to authenticated using ((select auth.uid())=user_id);
+-- pg_cron 'mercadopago-sync' (minuto 17 de cada hora): net.http_post a la función con {action:'cron', key: privado.config['cron']}

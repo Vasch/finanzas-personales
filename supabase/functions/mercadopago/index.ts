@@ -1,7 +1,7 @@
 // Conexión con Mercado Pago (Edge Function de Supabase).
 // - connect: guarda el Access Token del usuario en privado.mp_conexion (la app nunca lo vuelve a leer).
 // - disconnect: borra el token.
-// - sync: saldo + reporte "Todas las transacciones" → public.saldos_banco y public.mp_reporte.
+// - sync: reporte "Todas las transacciones" → public.mp_reporte (el saldo lo estima la app).
 // - cron: lo llama pg_cron con la clave de privado.config.
 // Este archivo no contiene claves: el token lo pega el usuario en la app.
 import postgres from 'npm:postgres@3.4.4'
@@ -66,7 +66,14 @@ const COLUMNS = ['SOURCE_ID', 'EXTERNAL_REFERENCE', 'TRANSACTION_TYPE', 'TRANSAC
 
 async function ensureConfig(token: string) {
   const g = await mp(token, '/v1/account/settlement_report/config')
-  if (g.ok) return null
+  if (g.ok) {
+    // Si la configuración existente no trae descripción ni medio de pago, se agregan esas columnas (sin quitar ninguna).
+    const cfg = await g.json(), cols: Array<{ key: string }> = Array.isArray(cfg.columns) ? cfg.columns : []
+    const tiene = new Set(cols.map(c => c.key)), faltan = COLUMNS.filter(k => !tiene.has(k))
+    if (!faltan.length) return null
+    const u = await mp(token, '/v1/account/settlement_report/config', { method: 'PUT', body: JSON.stringify({ ...cfg, columns: [...cols, ...faltan.map(key => ({ key }))] }) })
+    return u.ok ? null : 'columnas del reporte (' + u.status + ')'
+  }
   const base = { file_name_prefix: 'finanzas', include_withdraw: true, show_fee_prevision: false, show_chargeback_cancel: true, coupon_detailed: true, shipping_detail: true, refund_detailed: true, display_timezone: 'GMT-03', notification_email_list: [], frequency: { hour: 3, type: 'daily', value: 1 } }
   let p = await mp(token, '/v1/account/settlement_report/config', { method: 'POST', body: JSON.stringify({ ...base, columns: COLUMNS.map(key => ({ key })) }) })
   if (!p.ok) p = await mp(token, '/v1/account/settlement_report/config', { method: 'POST', body: JSON.stringify(base) })
@@ -77,22 +84,11 @@ async function sync(uid: string) {
   const [c] = await sql`select access_token, mp_user_id, ultimo_reporte_pedido from privado.mp_conexion where user_id = ${uid}`
   if (!c) return { ok: false, error: 'No conectado' }
   const token = c.access_token as string, errores: string[] = []
-  let saldo: number | null = null, filas = 0
+  const saldo: number | null = null
+  let filas = 0
 
-  // 1) Saldo disponible
-  try {
-    const r = await mp(token, `/users/${c.mp_user_id}/mercadopago_account/balance`)
-    if (r.ok) {
-      const b = await r.json()
-      const v = num(String(b.available_balance ?? b.total_amount ?? ''))
-      if (v != null) {
-        saldo = Math.round(v)
-        const dia = hoyChile()
-        await sql`delete from public.saldos_banco where user_id = ${uid} and fuente = 'Mercado Pago' and fecha = ${dia} and nota = 'API Mercado Pago'`
-        await sql`insert into public.saldos_banco (user_id, fuente, fecha, capturado_en, saldo, nota) values (${uid}, 'Mercado Pago', ${dia}, now(), ${saldo}, 'API Mercado Pago')`
-      }
-    } else errores.push('saldo (' + r.status + ')')
-  } catch (e) { errores.push('saldo: ' + (e as Error).message) }
+  // 1) Saldo: la API no lo entrega a cuentas personales (403). La app lo estima con el último saldo informado
+  //    (saldos_banco, fuente 'Mercado Pago') más los movimientos de mp_reporte posteriores.
 
   // 2) Reportes listos para descargar
   try {
@@ -122,10 +118,10 @@ async function sync(uid: string) {
       }
     } else errores.push('lista de reportes (' + l.status + ')')
 
-    // 3) Pedir un reporte nuevo una vez al día (el primero, de 120 días)
+    // 3) Pedir un reporte nuevo una vez al día (el primero, de 30 días; rangos largos dan 400)
     const ultimo = c.ultimo_reporte_pedido ? new Date(c.ultimo_reporte_pedido) : null
     if (!ultimo || Date.now() - ultimo.getTime() > 20 * 3600e3) {
-      const fin = new Date(), ini = new Date(fin.getTime() - (ultimo ? 3 : 120) * 86400e3)
+      const fin = new Date(), ini = new Date(fin.getTime() - (ultimo ? 3 : 30) * 86400e3)
       const p = await mp(token, '/v1/account/settlement_report', { method: 'POST', body: JSON.stringify({ begin_date: iso(ini), end_date: iso(fin) }) })
       if (p.ok || p.status === 202) await sql`update privado.mp_conexion set ultimo_reporte_pedido = now() where user_id = ${uid}`
       else errores.push('pedir reporte (' + p.status + ')')
@@ -139,12 +135,27 @@ async function sync(uid: string) {
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return json({ error: 'Método no permitido' }, 405)
-  let body: { action?: string; token?: string; key?: string } = {}
+  let body: { action?: string; token?: string; key?: string; diag?: boolean } = {}
   try { body = await req.json() } catch { /* vacío */ }
 
   if (body.action === 'cron') {
     const [k] = await sql`select v from privado.config where k = 'cron'`
     if (!k || body.key !== k.v) return json({ error: 'No autorizado' }, 401)
+    if ((body as { diag?: boolean }).diag) {
+      // Diagnóstico: solo estados HTTP y mensajes de error de Mercado Pago, nunca datos ni el token.
+      const [c] = await sql`select access_token, mp_user_id from privado.mp_conexion limit 1`
+      if (!c) return json({ error: 'sin conexión' })
+      const t = c.access_token as string, out: Record<string, unknown> = {}
+      for (const p of [`/users/${c.mp_user_id}/mercadopago_account/balance`, '/v1/account/balance', `/v1/users/${c.mp_user_id}/balance`, '/v1/account/release_report/config']) {
+        const r = await mp(t, p); out[p.replace(String(c.mp_user_id), 'ID')] = r.status; await r.body?.cancel()
+      }
+      const cfg = await mp(t, '/v1/account/settlement_report/config')
+      out.config = cfg.ok ? Object.keys(await cfg.json()) : cfg.status
+      const fin = new Date(), ini = new Date(fin.getTime() - 3 * 86400e3)
+      const p = await mp(t, '/v1/account/settlement_report', { method: 'POST', body: JSON.stringify({ begin_date: iso(ini), end_date: iso(fin) }) })
+      out.crear = { status: p.status, body: (await p.text()).slice(0, 300) }
+      return json(out)
+    }
     const users = await sql`select user_id from privado.mp_conexion`
     const out = []
     for (const u of users) { try { out.push(await sync(u.user_id)) } catch (e) { out.push({ ok: false, error: (e as Error).message }) } }

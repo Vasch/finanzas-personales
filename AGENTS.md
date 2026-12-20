@@ -31,6 +31,7 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 | `styles.css` | Estilos (tema oscuro, variables CSS en `:root`). |
 | `sw.js` / `manifest.json` | PWA instalable. El service worker va a red primero y usa caché solo sin conexión. |
 | `saldos.js` / `saldos.css` | Primer bloque del Resumen: saldo disponible hoy (último saldo real + ingresos − gastos registrados después), últimos movimientos, aviso si dos saldos reales no cuadran, y formulario para ingresar el saldo. |
+| `mercadopago.js` | Bloque "Mercado Pago" del Resumen (desde `mp_reporte`): saldo estimado (último saldo informado + movimientos posteriores), ganancias del año y del mes (rentabilidad diaria + cashback), gráfico por mes y últimos pagos. La rentabilidad se reconoce como SETTLEMENT positivo < $5.000 sin unidad de negocio ni medio de pago. La API no entrega el saldo a cuentas personales (403). |
 | `ajustes.js` / `ajustes.css` | Rueda ⚙ del encabezado: conectar, actualizar o desconectar Mercado Pago (llama a la Edge Function `mercadopago`). |
 | `supabase/functions/mercadopago/` | Edge Function: guarda el token en `privado.mp_conexion` (esquema no expuesto), trae el saldo a `saldos_banco` (fuente `Mercado Pago`) y el reporte "Todas las transacciones" a `mp_reporte`. pg_cron `mercadopago-sync` la llama cada hora con la clave de `privado.config`. |
 | `departamento.js` / `departamento.css` | Pestaña "Depto": dividendos pagados y restantes, gastos comunes y costos de compra (solo lectura). |

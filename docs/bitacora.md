@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 — Mercado Pago visible en el Resumen
+
+- Bloque "Tu plata en Mercado Pago" bajo el saldo: saldo estimado, ganancias del año y del mes (rentabilidad + cashback), gráfico de 12 meses y últimos pagos/abonos. Formulario para informar el saldo una vez.
+- El saldo de Mercado Pago entra al total del bloque superior.
+- Función: primer reporte de 30 días (120 daba 400); se quitó la consulta de saldo (403 para cuentas personales); se agregan columnas DESCRIPTION/EXTERNAL_REFERENCE/PAYMENT_METHOD a la configuración del reporte si faltan.
+
 ## 2026-12-19 (3) — Conexión con Mercado Pago
 
 - Rueda ⚙ en el encabezado con el panel "Configuración": el propietario pega su Access Token de producción de Mercado Pago y aprieta Conectar.
