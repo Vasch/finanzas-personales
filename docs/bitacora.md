@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (9) — Necesarios vs prescindibles con tope
+
+- Bloque al inicio de "¿Dónde va tu dinero?" (`gastos-tipo.js`): barras del mes en curso (necesarios y prescindibles) con línea punteada del tope, proyección a fin de mes por ritmo diario, y barras de los últimos 6 meses con el tope punteado (rojo = mes sobre el tope). Excluye gastos extraordinarios.
+- Tope editable en la tarjeta; vive en la tabla `metas` (clave `tope_prescindible`). Valor inicial propuesto por el análisis de finanzas.
+
 ## 2026-12-20 (8) — Precios automáticos de inversiones
 
 - Edge Function `precios` (código en `supabase/functions/precios/`): acciones chilenas desde Yahoo Finance (símbolo + .SN) y cripto desde CoinGecko en CLP; inserta una foto diaria en `inversiones` (nota "Precio automático…"). pg_cron `precios-inversiones` lun–vie 21:23 UTC (después del cierre). Primera corrida coincide con los valores del banco.

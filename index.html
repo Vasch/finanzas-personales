@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="taxonomy.css?v=4">
   <link rel="stylesheet" href="planning.css?v=1">
   <link rel="stylesheet" href="departamento.css?v=1">
-  <link rel="stylesheet" href="saldos.css?v=7">
+  <link rel="stylesheet" href="saldos.css?v=8">
   <link rel="stylesheet" href="ajustes.css?v=1">
 </head>
 <body>
@@ -64,6 +64,7 @@
       <div id="mp-panel"></div>
       <div id="radar-financiero" aria-live="polite"></div>
       <div class="st-heading"><div><p class="eyebrow">01 / GASTOS</p><h2>¿Dónde va tu dinero?</h2></div><p class="hint">Explora cada categoría, comercio y compra.</p></div>
+      <div id="nec-presc"></div>
       <section id="category-hierarchy" class="tax-panel" aria-label="Mapa de categorías"></section>
       <details class="legacy-detail st-details spending-detail"><summary>Más gráficos de categorías y tipo de gasto</summary><div class="st-spending">
         <div class="card dashboard-card category-panel"><h2 id="category-chart-title">Egresos por subcategoría</h2><div class="chart-wrap"><canvas id="chart-cat"></canvas></div></div>
@@ -155,6 +156,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'</script>
   <script>Chart.register(ChartDataLabels); Chart.defaults.plugins.datalabels.display = false;</script>
-  <script type="module" src="app.js?v=studio-23"></script>
+  <script type="module" src="app.js?v=studio-24"></script>
 </body>
 </html>

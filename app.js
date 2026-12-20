@@ -11,6 +11,7 @@ import { mpResumen, renderMP } from './mercadopago.js?v=2'
 import { inversionesSnapshot, renderInversiones } from './inversiones.js?v=2'
 import { deudasSnapshot, renderDeudas } from './deudas.js?v=4'
 import { getIndicadores } from './indicadores.js?v=1'
+import { resumenTipos, renderTipos } from './gastos-tipo.js?v=2'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -574,6 +575,14 @@ window.reclasificar = async () => {
   alert(total ? `${total} movimientos clasificados con el diccionario.` : 'El diccionario no cubre ninguno de los pendientes. Clasifícalos a mano y se guardarán para la próxima.')
 }
 
+async function renderNecPresc(){
+  const root=document.getElementById('nec-presc'),owner=state.userId; if(!root||!owner)return
+  let tope=600000
+  try{const {data}=await sb.from('metas').select('valor').eq('user_id',owner).eq('clave','tope_prescindible').maybeSingle();if(data?.valor)tope=Number(data.valor)}catch(e){console.warn('Metas:',e)}
+  if(state.userId!==owner)return
+  renderTipos(root,resumenTipos(state.movs,mesLocal().slice(0,7),{esGasto,esExtra,meses:6}),{fmt,esc,tope,umbral:UMBRAL_EXTRAORDINARIO,hoy:new Date(),onTope:async v=>{const {error}=await sb.from('metas').upsert({user_id:owner,clave:'tope_prescindible',valor:v,updated_at:new Date().toISOString()});if(error)throw error;await renderNecPresc()}})
+}
+
 async function renderCuadreBanco(){
   const root=document.getElementById('cuadre-banco'),owner=state.userId; if(!root||!owner)return
   let saldos=[],aliases=new Map()
@@ -602,6 +611,7 @@ async function renderCuadreBanco(){
 function renderInicio() {
   renderSelectorMes()
   renderCuadreBanco()
+  renderNecPresc()
   const movs=movsFiltradosPorMes()
   const a=summarize(state.movs,state.mesSeleccionado,{esGasto,esExtra,esIngresoNormal,esIngresoExtra,esReembolso,montoIngreso})
   renderOverview(document.getElementById('radar-financiero'),a,{fmt,esc,nombreMes,onPending:()=>{irATab('movimientos');document.getElementById('f-mes').value=state.mesSeleccionado||'';document.getElementById('f-group').value='';updateLeafOptions('');document.getElementById('f-texto').value='';document.getElementById('f-tipo').value='Sin clasificar';aplicarFiltros()},onImport:()=>document.getElementById('file-input').scrollIntoView({behavior:'smooth',block:'center'})})

@@ -33,6 +33,7 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 | `saldos.js` / `saldos.css` | Primer bloque del Resumen: saldo disponible hoy (último saldo real + ingresos − gastos registrados después), últimos movimientos, aviso si dos saldos reales no cuadran, y formulario para ingresar el saldo. |
 | `indicadores.js` | UF, UTM y dólar del día desde mindicador.cl (pública, sin clave, con CORS); guarda la última respuesta en el navegador por 6 h. Lo usan Deudas (saldo y cuota en UTM → pesos de hoy) y Depto (UF de hoy en vez de la implícita del último cargo). |
 | `deudas.js` | Pestaña "Deudas" (universitarias): estado y saldo de cada deuda desde la tabla `deudas`; los pagos se toman de `movimientos` con la misma `categoria` (no se cargan aparte, para no duplicar). Saldo `null` = "Por confirmar" (nunca mostrar 0 ni estimar sin documento). |
+| `gastos-tipo.js` | Bloque "Necesarios vs prescindibles" en Resumen: mes actual vs tope (línea punteada), proyección y 6 meses en barras. Tope en `metas.tope_prescindible`. |
 | `inversiones.js` | Pestaña "Inversiones": última foto por instrumento de la tabla `inversiones` (acciones con costo incl. comisiones vs valor, fondos, APV, cripto). Valores los actualiza un asistente desde pantallazos. |
 | `mercadopago.js` | Bloque "Mercado Pago" del Resumen (desde `mp_reporte`): saldo estimado (último saldo informado + movimientos posteriores), ganancias del año y del mes (rentabilidad diaria + cashback), gráfico por mes y últimos pagos. La rentabilidad se reconoce como SETTLEMENT positivo < $5.000 sin unidad de negocio ni medio de pago. La API no entrega el saldo a cuentas personales (403). |
 | `ajustes.js` / `ajustes.css` | Rueda ⚙ del encabezado: conectar, actualizar o desconectar Mercado Pago (llama a la Edge Function `mercadopago`). |
@@ -49,6 +50,7 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 - `diccionario`: `codigo` (texto que aparece en la descripción) → `categoria` + `tipo`. Único por (`codigo`, `user_id`).
 - `presupuestos`: `categoria`, `limite_mensual`, `alerta_porcentaje`.
 - `archivos_subidos`: registro de cada cartola subida.
+- `metas`: metas/límites del propietario por clave (p. ej. `tope_prescindible`).
 - `deuda_pagos`: pagos de una deuda anteriores a los movimientos cargados (categoria, fecha, monto, fuente). No van a `movimientos` para no distorsionar meses sin datos; la pestaña Deudas los une sin duplicar.
 - `deudas`: guarda las deudas indexadas en su unidad (`saldo_en_unidad`, `cuota_en_unidad`, `cuota_unidad` = UTM/UF); la app las convierte con el valor del día. `saldo`/`cuota_anual` en pesos quedan como respaldo si la API no responde. Campos: nombre, categoria (de movimientos), estado (Saldado/Vigente), saldo (null = por confirmar), saldo_fecha, cuota_anual(+año), fecha_cierre, respaldo, nota.
 - `inversiones`: una fila por instrumento y fecha (cuenta, tipo, instrumento, cantidad, costo, valor). La pestaña usa la fila más reciente de cada instrumento.
