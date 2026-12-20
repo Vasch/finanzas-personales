@@ -130,3 +130,8 @@ create table if not exists public.mp_reporte (user_id uuid not null references a
 alter table public.mp_reporte enable row level security;
 create policy mp_reporte_lee_dueno on public.mp_reporte for select to authenticated using ((select auth.uid())=user_id);
 -- pg_cron 'mercadopago-sync' (minuto 17 de cada hora): net.http_post a la función con {action:'cron', key: privado.config['cron']}
+
+-- Inversiones: foto por instrumento y fecha (la app usa la más reciente)
+create table if not exists public.inversiones (id bigserial primary key, user_id uuid not null references auth.users(id) on delete cascade default auth.uid(), fecha date not null, cuenta text not null, tipo text not null, instrumento text not null, nombre text, cantidad numeric, costo bigint, valor bigint, nota text, created_at timestamptz default now());
+alter table public.inversiones enable row level security;
+create policy inversiones_solo_dueno on public.inversiones for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);

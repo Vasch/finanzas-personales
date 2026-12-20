@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (3) — Pestaña Inversiones
+
+- Tabla `inversiones` (RLS) y pestaña nueva: total invertido, ganancia/pérdida de acciones vs costo de compra (con comisiones), detalle por acción y otras inversiones (fondo, APV, cripto).
+- Primera carga desde pantallazos de la corredora y el CSV de Stock Events (detalles en Notion).
+
 ## 2026-12-20 (2) — Cuadre de traspasos banco ↔ Mercado Pago
 
 - Los 8 traspasos del banco a Mercado Pago (feb–ago) aparecen en ambos lados (0–3 días de diferencia).
