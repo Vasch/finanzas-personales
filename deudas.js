@@ -1,0 +1,62 @@
+// Pestaña "Deudas": estado de cada deuda (tabla public.deudas) y sus pagos, tomados de los
+// movimientos con la misma categoría (no se duplican pagos). Los montos viven solo en Supabase.
+
+export function deudasSnapshot(deudas, movs) {
+  const lista = (deudas || []).slice().sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(d => {
+    const pagos = (movs || []).filter(m => m.categoria === d.categoria && Number(m.cargo) > 0)
+      .map(m => ({ fecha: String(m.fecha).slice(0, 10), monto: Number(m.cargo) || 0, descripcion: m.descripcion || '', fuente: m.fuente || '' }))
+      .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    const porAnio = {}
+    for (const p of pagos) porAnio[p.fecha.slice(0, 4)] = (porAnio[p.fecha.slice(0, 4)] || 0) + p.monto
+    const total = pagos.reduce((s, p) => s + p.monto, 0)
+    const desde = pagos.length ? pagos[pagos.length - 1].fecha : null
+    const anioCuota = d.cuota_anual_anio ? String(d.cuota_anual_anio) : null
+    return { ...d, saldo: d.saldo == null ? null : Number(d.saldo), cuota_anual: d.cuota_anual == null ? null : Number(d.cuota_anual), pagos, porAnio, total, desde, pagadoAnioCuota: anioCuota ? (porAnio[anioCuota] || 0) : null }
+  })
+  const vigentes = lista.filter(d => d.estado !== 'Saldado')
+  return {
+    lista,
+    vigentes: vigentes.length,
+    saldadas: lista.length - vigentes.length,
+    saldoConocido: vigentes.filter(d => d.saldo != null).reduce((s, d) => s + d.saldo, 0),
+    saldoPorConfirmar: vigentes.some(d => d.saldo == null),
+    totalPagado: lista.reduce((s, d) => s + d.total, 0),
+  }
+}
+
+export function renderDeudas(root, s, h) {
+  const { fmt, esc } = h
+  if (!root) return
+  if (!s.lista.length) { root.innerHTML = '<div class="card dashboard-card"><p class="hint">Sin deudas registradas.</p></div>'; return }
+  const fecha = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
+  const card = d => {
+    const saldado = d.estado === 'Saldado'
+    const anios = Object.keys(d.porAnio).sort()
+    const max = Math.max(1, ...anios.map(a => d.porAnio[a]))
+    const barras = anios.map(a => `<div class="deu-y"><small>${esc(a)}</small><div class="deu-track"><span style="width:${Math.max(2, Math.round(d.porAnio[a] / max * 100))}%"></span></div><b>${esc(fmt(d.porAnio[a]))}</b></div>`).join('')
+    const grandes = d.pagos.filter(p => p.monto >= 500000)
+    const filas = d.pagos.map(p => `<li><span>${esc(p.descripcion)}</span><small>${esc(fecha(p.fecha))}</small><b>${esc(fmt(p.monto))}</b></li>`).join('')
+    const saldoTxt = saldado ? fmt(0) : d.saldo != null ? fmt(d.saldo) : 'Por confirmar'
+    return `<article class="deu-card ${saldado ? 'ok' : 'open'}">
+      <div class="deu-head"><div><h3>${esc(d.nombre)}</h3><small>${saldado && d.fecha_cierre ? 'Saldado el ' + esc(fecha(d.fecha_cierre)) : d.saldo_fecha ? 'Saldo al ' + esc(fecha(d.saldo_fecha)) : 'Vigente'}</small></div><span class="deu-pill">${saldado ? '✓ Saldado' : '● Vigente'}</span></div>
+      <div class="deu-kpis">
+        <div><small>Saldo pendiente</small><strong class="${saldado ? 'pos' : d.saldo == null ? 'warn' : ''}">${esc(saldoTxt)}</strong></div>
+        <div><small>Pagos registrados${d.desde ? ' desde ' + esc(fecha(d.desde)) : ''}</small><strong>${esc(fmt(d.total))}</strong><span>${d.pagos.length} pago${d.pagos.length === 1 ? '' : 's'}</span></div>
+        ${d.cuota_anual != null ? `<div><small>Obligación anual ${esc(d.cuota_anual_anio)}</small><strong>${esc(fmt(d.cuota_anual))}</strong><span>Pagado ${esc(d.cuota_anual_anio)}: ${esc(fmt(d.pagadoAnioCuota || 0))}${(d.pagadoAnioCuota || 0) >= d.cuota_anual ? ' ✓' : ''}</span></div>` : ''}
+      </div>
+      ${grandes.length ? `<p class="saldo-sub">${saldado ? 'Pagos de cierre' : 'Pagos grandes'}</p><ul class="deu-list">${grandes.map(p => `<li><span>${esc(p.descripcion)}</span><small>${esc(fecha(p.fecha))}</small><b>${esc(fmt(p.monto))}</b></li>`).join('')}</ul>` : ''}
+      ${anios.length ? `<p class="saldo-sub">Pagado por año</p><div class="deu-years">${barras}</div>` : ''}
+      ${d.nota ? `<p class="deu-note">${esc(d.nota)}</p>` : ''}
+      ${d.respaldo ? `<p class="deu-note">Respaldo: ${esc(d.respaldo)}</p>` : ''}
+      ${d.pagos.length ? `<details class="deu-all"><summary>Ver los ${d.pagos.length} pagos</summary><ul class="deu-list">${filas}</ul></details>` : ''}
+    </article>`
+  }
+  root.innerHTML = `<section class="inv-hero">
+      <p class="saldo-kicker">DEUDAS UNIVERSITARIAS</p>
+      <p class="saldo-label">Saldo vigente</p>
+      <div class="saldo-big">${s.saldoPorConfirmar ? (s.saldoConocido ? esc(fmt(s.saldoConocido)) + ' + ' : '') + 'por confirmar' : esc(fmt(s.saldoConocido))}</div>
+      <div class="saldo-split"><div><small>Deudas</small><b>${s.saldadas} saldada${s.saldadas === 1 ? '' : 's'} · ${s.vigentes} vigente${s.vigentes === 1 ? '' : 's'}</b></div><div><small>Pagos registrados</small><b>${esc(fmt(s.totalPagado))}</b></div></div>
+      <p class="saldo-note">El saldo vigente y lo ya pagado se muestran por separado: no son la misma deuda. Los pagos salen de tus movimientos registrados, no del total histórico de cada crédito.</p>
+    </section>
+    <div class="deu-grid">${s.lista.map(card).join('')}</div>`
+}

@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (4) — Pestaña Deudas universitarias
+
+- Pedido del propietario vía Notion (tarea asignada a Claude). Tabla `deudas` (RLS) con estado/saldo por deuda; pagos tomados de `movimientos` por categoría (CAE, Fondo Solidario), sin duplicar.
+- Muestra saldo vigente y pagos realizados por separado, pagos de cierre, pagado por año, obligación anual y respaldo. El Fondo Solidario queda "Vigente · por confirmar" hasta recibir documentos.
+
 ## 2026-12-20 (3) — Pestaña Inversiones
 
 - Tabla `inversiones` (RLS) y pestaña nueva: total invertido, ganancia/pérdida de acciones vs costo de compra (con comisiones), detalle por acción y otras inversiones (fondo, APV, cripto).

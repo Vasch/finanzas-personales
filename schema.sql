@@ -135,3 +135,8 @@ create policy mp_reporte_lee_dueno on public.mp_reporte for select to authentica
 create table if not exists public.inversiones (id bigserial primary key, user_id uuid not null references auth.users(id) on delete cascade default auth.uid(), fecha date not null, cuenta text not null, tipo text not null, instrumento text not null, nombre text, cantidad numeric, costo bigint, valor bigint, nota text, created_at timestamptz default now());
 alter table public.inversiones enable row level security;
 create policy inversiones_solo_dueno on public.inversiones for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
+
+-- Deudas (universitarias u otras): estado y saldo; los pagos salen de movimientos por categoria
+create table if not exists public.deudas (id bigserial primary key, user_id uuid not null references auth.users(id) on delete cascade default auth.uid(), grupo text not null default 'Universitarias', nombre text not null, categoria text not null, estado text not null, saldo bigint, saldo_fecha date, cuota_anual bigint, cuota_anual_anio int, fecha_cierre date, respaldo text, nota text, orden int default 0, updated_at timestamptz default now());
+alter table public.deudas enable row level security;
+create policy deudas_solo_dueno on public.deudas for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);

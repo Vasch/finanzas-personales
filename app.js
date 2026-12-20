@@ -9,6 +9,7 @@ import { cuadreBanco, renderCuadre } from './saldos.js?v=3'
 import { renderAjustes } from './ajustes.js?v=1'
 import { mpResumen, renderMP } from './mercadopago.js?v=2'
 import { inversionesSnapshot, renderInversiones } from './inversiones.js?v=1'
+import { deudasSnapshot, renderDeudas } from './deudas.js?v=1'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -56,6 +57,7 @@ function irATab(tab) {
   if (tab === 'planificar') renderPlan()
   if (tab === 'departamento') renderDeptoTab()
   if (tab === 'inversiones') renderInversionesTab()
+  if (tab === 'deudas') renderDeudasTab()
   if (tab === 'inicio') renderInicio()
 }
 
@@ -146,6 +148,7 @@ async function loadTaxonomy(owner){
  return out;
 }
 async function renderInversionesTab(){ const root=document.getElementById('inversiones-content'),owner=state.userId; if(!owner||!root)return; root.innerHTML='<p class="hint">Cargando inversiones…</p>'; let rows=[]; try{const {data,error}=await sb.from('inversiones').select('*').eq('user_id',owner);if(error)throw error;rows=data||[]}catch(e){console.warn('Inversiones:',e)} if(state.userId!==owner)return; renderInversiones(root,inversionesSnapshot(rows),{fmt,esc}); }
+async function renderDeudasTab(){ const root=document.getElementById('deudas-content'),owner=state.userId; if(!owner||!root)return; root.innerHTML='<p class="hint">Cargando deudas…</p>'; let rows=[]; try{const {data,error}=await sb.from('deudas').select('*').eq('user_id',owner);if(error)throw error;rows=data||[]}catch(e){console.warn('Deudas:',e)} if(state.userId!==owner)return; renderDeudas(root,deudasSnapshot(rows,state.movs),{fmt,esc}); }
 async function renderDeptoTab(){
  const root=document.getElementById('depto-content'),owner=state.userId;
  if(!owner||!root)return;

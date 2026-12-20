@@ -76,3 +76,32 @@
 .inv-otros strong{font-variant-numeric:tabular-nums;white-space:nowrap}
 .inv-foot{margin-top:12px}
 @media(max-width:620px){.inv-hero{padding:18px;border-radius:16px}.inv-meta{grid-template-columns:1fr 1fr}}
+.saldo-big{overflow-wrap:anywhere}
+.deu-grid{display:grid;gap:14px}
+.deu-card{padding:18px;border:1px solid var(--border);border-radius:18px;background:rgba(9,15,28,.25)}
+.deu-card.ok{border-color:#2f6b4c}.deu-card.open{border-color:#7a6236}
+.deu-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.deu-head h3{margin:0;font-size:17px}
+.deu-head small{display:block;margin-top:3px;font-size:12px;color:var(--text-muted)}
+.deu-pill{font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.deu-card.ok .deu-pill{color:#7fd1a4;border:1px solid #2f6b4c}.deu-card.open .deu-pill{color:#f3c27a;border:1px solid #7a6236}
+.deu-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.deu-kpis>div{padding:12px 14px;border-radius:14px;background:rgba(9,15,28,.35)}
+.deu-kpis small{display:block;font-size:11px;color:var(--text-muted)}
+.deu-kpis strong{display:block;margin-top:4px;font-size:20px;font-variant-numeric:tabular-nums}
+.deu-kpis span{display:block;font-size:11px;color:var(--text-muted);margin-top:2px}
+.deu-card .pos{color:#7fd1a4}.deu-card .warn{color:#f3c27a}
+.deu-list{list-style:none;margin:0;padding:0}
+.deu-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.deu-list li:last-child{border-bottom:0}
+.deu-list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deu-list small{font-size:12px;color:var(--text-muted);white-space:nowrap}
+.deu-list b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.deu-years{display:grid;gap:6px}
+.deu-y{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;font-size:13px}
+.deu-y small{color:var(--text-muted)}
+.deu-track{height:8px;border-radius:99px;background:rgba(127,150,190,.18)}
+.deu-track span{display:block;height:100%;border-radius:99px;background:#8fb0ff}
+.deu-y b{font-variant-numeric:tabular-nums}
+.deu-note{margin:12px 0 0;font-size:12px;color:var(--text-muted);line-height:1.5}
+.deu-all{margin-top:12px}.deu-all summary{cursor:pointer;font-size:13px;color:#9fbaff}
