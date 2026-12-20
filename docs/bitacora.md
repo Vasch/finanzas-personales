@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (7) — Deuda universitaria completa
+
+- Tabla `deuda_pagos` (RLS) para pagos anteriores a los movimientos cargados, tomados de comprobantes bancarios del correo. La pestaña los suma a los de `movimientos` sin duplicar (mismo monto ±3 días).
+- `deudas` suma inicio, cuotas_totales y monto_original_unidad: se ve la deuda original, cuotas pagadas por año (✓) y el saldo calculado como cuotas restantes × cuota en pesos (igual que el acreedor).
+- Conciliación de pagos al acreedor año por año: sin pagos de más. Detalles en Notion.
+
 ## 2026-12-20 (6) — UF y UTM en línea
 
 - `indicadores.js`: UF/UTM/dólar del día desde mindicador.cl (datos del Banco Central y SII), sin clave.

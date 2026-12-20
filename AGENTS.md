@@ -48,6 +48,7 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 - `diccionario`: `codigo` (texto que aparece en la descripción) → `categoria` + `tipo`. Único por (`codigo`, `user_id`).
 - `presupuestos`: `categoria`, `limite_mensual`, `alerta_porcentaje`.
 - `archivos_subidos`: registro de cada cartola subida.
+- `deuda_pagos`: pagos de una deuda anteriores a los movimientos cargados (categoria, fecha, monto, fuente). No van a `movimientos` para no distorsionar meses sin datos; la pestaña Deudas los une sin duplicar.
 - `deudas`: guarda las deudas indexadas en su unidad (`saldo_en_unidad`, `cuota_en_unidad`, `cuota_unidad` = UTM/UF); la app las convierte con el valor del día. `saldo`/`cuota_anual` en pesos quedan como respaldo si la API no responde. Campos: nombre, categoria (de movimientos), estado (Saldado/Vigente), saldo (null = por confirmar), saldo_fecha, cuota_anual(+año), fecha_cierre, respaldo, nota.
 - `inversiones`: una fila por instrumento y fecha (cuenta, tipo, instrumento, cantidad, costo, valor). La pestaña usa la fila más reciente de cada instrumento.
 - `integraciones` (solo lectura para la app): estado de cada conexión (conectado, último sync, último error). `mp_reporte`: filas crudas del reporte de Mercado Pago; aún no se copian a `movimientos` (pendiente revisar columnas reales y evitar duplicados con los correos). El token de Mercado Pago nunca va a la app, al repo ni al chat.

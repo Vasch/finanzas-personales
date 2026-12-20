@@ -9,7 +9,7 @@ import { cuadreBanco, renderCuadre } from './saldos.js?v=3'
 import { renderAjustes } from './ajustes.js?v=1'
 import { mpResumen, renderMP } from './mercadopago.js?v=2'
 import { inversionesSnapshot, renderInversiones } from './inversiones.js?v=1'
-import { deudasSnapshot, renderDeudas } from './deudas.js?v=3'
+import { deudasSnapshot, renderDeudas } from './deudas.js?v=4'
 import { getIndicadores } from './indicadores.js?v=1'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
@@ -149,7 +149,7 @@ async function loadTaxonomy(owner){
  return out;
 }
 async function renderInversionesTab(){ const root=document.getElementById('inversiones-content'),owner=state.userId; if(!owner||!root)return; root.innerHTML='<p class="hint">Cargando inversiones…</p>'; let rows=[]; try{const {data,error}=await sb.from('inversiones').select('*').eq('user_id',owner);if(error)throw error;rows=data||[]}catch(e){console.warn('Inversiones:',e)} if(state.userId!==owner)return; renderInversiones(root,inversionesSnapshot(rows),{fmt,esc}); }
-async function renderDeudasTab(){ const root=document.getElementById('deudas-content'),owner=state.userId; if(!owner||!root)return; root.innerHTML='<p class="hint">Cargando deudas…</p>'; let rows=[]; try{const {data,error}=await sb.from('deudas').select('*').eq('user_id',owner);if(error)throw error;rows=data||[]}catch(e){console.warn('Deudas:',e)} if(state.userId!==owner)return; const ind=await getIndicadores(); if(state.userId!==owner)return; renderDeudas(root,deudasSnapshot(rows,state.movs,ind),{fmt,esc}); }
+async function renderDeudasTab(){ const root=document.getElementById('deudas-content'),owner=state.userId; if(!owner||!root)return; root.innerHTML='<p class="hint">Cargando deudas…</p>'; let rows=[],hist=[]; try{const [a,b]=await Promise.all([sb.from('deudas').select('*').eq('user_id',owner),sb.from('deuda_pagos').select('*').eq('user_id',owner)]);if(a.error)throw a.error;rows=a.data||[];hist=b.error?[]:(b.data||[])}catch(e){console.warn('Deudas:',e)} if(state.userId!==owner)return; const ind=await getIndicadores(); if(state.userId!==owner)return; renderDeudas(root,deudasSnapshot(rows,state.movs,ind,hist),{fmt,esc}); }
 async function renderDeptoTab(){
  const root=document.getElementById('depto-content'),owner=state.userId;
  if(!owner||!root)return;
