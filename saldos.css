@@ -28,3 +28,7 @@
 .cuadre-form button{padding:9px 16px;border-radius:999px;border:0;background:#b9ceff;color:#142033;font-weight:600}
 .cuadre-status{font-size:12px;color:#9fb1cc}
 @media(max-width:760px){.saldo-hero{padding:18px;border-radius:16px}.saldo-big{font-size:40px}.saldo-steps li{font-size:13px}}
+.saldo-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-4px 0 4px}
+.saldo-split div{padding:10px 12px;border-radius:12px;background:rgba(9,15,28,.35)}
+.saldo-split small{display:block;font-size:11px;color:#9fb1cc}
+.saldo-split b{display:block;margin-top:3px;font-size:17px;font-variant-numeric:tabular-nums;color:#eff4ff}

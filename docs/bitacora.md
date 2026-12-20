@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-19 (3) — Conexión con Mercado Pago
+
+- Rueda ⚙ en el encabezado con el panel "Configuración": el propietario pega su Access Token de producción de Mercado Pago y aprieta Conectar.
+- Edge Function `mercadopago` (código en `supabase/functions/mercadopago/`): valida el token, lo guarda en el esquema `privado` (no expuesto a la API), trae el saldo y pide/descarga el reporte "Todas las transacciones". pg_cron la llama cada hora.
+- El bloque de saldo muestra el total (cuenta corriente + Mercado Pago) cuando hay saldo de Mercado Pago.
+- Pendiente: pasar las filas de `mp_reporte` a `movimientos` cuando se vean las columnas reales, sin duplicar lo que llega por correo.
+
 ## 2026-12-19 (2) — Saldo arriba en el Resumen
 
 - La tarjeta del saldo pasa a ser lo primero del Resumen: saldo disponible hoy en grande y cómo se construye (saldo del banco + ingresos − gastos registrados después), con los últimos 5 movimientos y un botón para verlos todos. Debajo siguen el flujo del período y los gastos.

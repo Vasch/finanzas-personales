@@ -23,7 +23,7 @@ export function cuadreBanco(movs, saldos, fuente = 'Débito') {
 }
 
 export function renderCuadre(root, c, h) {
-  const { fmt, esc, onSave, onAll } = h
+  const { fmt, esc, onSave, onAll } = h, mp = h.mp && Number.isFinite(h.mp.saldo) ? h.mp : null
   const name = typeof h.merchantName === 'function' ? h.merchantName : m => String(m.descripcion || '')
   if (!root) return
   const fecha = f => { const [y, m, d] = String(f).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) }
@@ -42,9 +42,10 @@ export function renderCuadre(root, c, h) {
       return `<li><span class="saldo-mov-name">${esc(name(m))}</span><small>${esc(fecha(dia(m)))}</small><b class="${v >= 0 ? 'pos' : 'neg'}">${esc((v >= 0 ? '+' : '−') + fmt(Math.abs(v)))}</b></li>`
     }).join('')
     root.innerHTML = `<section class="saldo-hero" aria-label="Saldo de la cuenta corriente">
-      <div class="saldo-head"><p class="saldo-kicker">CUENTA CORRIENTE</p><small>${c.countDesde ? 'Estimado con lo registrado' : 'Igual al banco'}</small></div>
-      <p class="saldo-label">Saldo disponible hoy</p>
-      <div class="saldo-big">${esc(fmt(c.estimado))}</div>
+      <div class="saldo-head"><p class="saldo-kicker">${mp ? 'MIS CUENTAS' : 'CUENTA CORRIENTE'}</p><small>${c.countDesde ? 'Estimado con lo registrado' : 'Igual al banco'}</small></div>
+      <p class="saldo-label">${mp ? 'Total disponible hoy' : 'Saldo disponible hoy'}</p>
+      <div class="saldo-big">${esc(fmt(c.estimado + (mp ? mp.saldo : 0)))}</div>
+      ${mp ? `<div class="saldo-split"><div><small>Cuenta corriente</small><b>${esc(fmt(c.estimado))}</b></div><div><small>Mercado Pago · ${esc(fecha(mp.fecha))}</small><b>${esc(fmt(mp.saldo))}</b></div></div><p class="saldo-sub">Cuenta corriente</p>` : ''}
       <ol class="saldo-steps">
         <li><span>Saldo en el banco · ${esc(fecha(c.ultimo.fecha))}</span><b>${esc(fmt(c.ultimo.saldo))}</b></li>
         <li><span>+ Ingresos desde entonces</span><b class="pos">+${esc(fmt(c.ingresos))}</b></li>

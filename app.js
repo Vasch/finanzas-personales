@@ -5,7 +5,8 @@ import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy,
 import { renderPlanning, resetPlanning } from './planning.js?v=1'
 import { merchantName, merchantKey } from './category-explorer.js?v=8'
 import { renderDepto } from './departamento.js?v=2'
-import { cuadreBanco, renderCuadre } from './saldos.js?v=2'
+import { cuadreBanco, renderCuadre } from './saldos.js?v=3'
+import { renderAjustes } from './ajustes.js?v=1'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -571,7 +572,8 @@ async function renderCuadreBanco(){
   try{const {data,error}=await sb.from('saldos_banco').select('fuente,fecha,capturado_en,saldo').eq('user_id',owner);if(error)throw error;saldos=data||[]}catch(e){console.warn('Saldos banco:',e)}
   try{aliases=await loadMerchantAliases(owner)}catch(e){console.warn('Homologaciones:',e)}
   if(state.userId!==owner)return
-  renderCuadre(root,cuadreBanco(state.movs,saldos,'Débito'),{fmt,esc,merchantName:m=>merchantName(m,aliases),onAll:()=>{irATab('movimientos');document.getElementById('f-mes').value='';document.getElementById('f-group').value='';updateLeafOptions('');document.getElementById('f-texto').value='';document.getElementById('f-tipo').value='';aplicarFiltros()},onSave:async monto=>{
+  const mp=saldos.filter(x=>x.fuente==='Mercado Pago').sort((a,b)=>(a.fecha+(a.capturado_en||'')).localeCompare(b.fecha+(b.capturado_en||''))).at(-1)
+  renderCuadre(root,cuadreBanco(state.movs,saldos,'Débito'),{fmt,esc,mp:mp?{saldo:Number(mp.saldo),fecha:mp.fecha}:null,merchantName:m=>merchantName(m,aliases),onAll:()=>{irATab('movimientos');document.getElementById('f-mes').value='';document.getElementById('f-group').value='';updateLeafOptions('');document.getElementById('f-texto').value='';document.getElementById('f-tipo').value='';aplicarFiltros()},onSave:async monto=>{
     const ahora=new Date(),fecha=mesLocal().slice(0,7)+'-'+String(ahora.getDate()).padStart(2,'0')
     const {error}=await sb.from('saldos_banco').insert({user_id:owner,fuente:'Débito',fecha,capturado_en:ahora.toISOString(),saldo:monto,nota:'Ingresado en la app'})
     if(error)throw error
@@ -1127,5 +1129,11 @@ sb.auth.onAuthStateChange(async (event) => {
 })
 
 document.getElementById('logout-btn').addEventListener('click', async () => { await sb.auth.signOut() })
+{
+  const dlg=document.getElementById('settings-dialog')
+  document.getElementById('settings-btn')?.addEventListener('click',()=>{if(!state.userId)return;dlg.showModal();renderAjustes(document.getElementById('settings-content'),{sb,userId:state.userId,esc,fmt,onChange:()=>renderCuadreBanco()})})
+  document.getElementById('settings-close')?.addEventListener('click',()=>dlg.close())
+  dlg?.addEventListener('click',e=>{if(e.target===dlg)dlg.close()})
+}
 
 checkAuth()

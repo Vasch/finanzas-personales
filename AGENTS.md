@@ -31,6 +31,8 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 | `styles.css` | Estilos (tema oscuro, variables CSS en `:root`). |
 | `sw.js` / `manifest.json` | PWA instalable. El service worker va a red primero y usa caché solo sin conexión. |
 | `saldos.js` / `saldos.css` | Primer bloque del Resumen: saldo disponible hoy (último saldo real + ingresos − gastos registrados después), últimos movimientos, aviso si dos saldos reales no cuadran, y formulario para ingresar el saldo. |
+| `ajustes.js` / `ajustes.css` | Rueda ⚙ del encabezado: conectar, actualizar o desconectar Mercado Pago (llama a la Edge Function `mercadopago`). |
+| `supabase/functions/mercadopago/` | Edge Function: guarda el token en `privado.mp_conexion` (esquema no expuesto), trae el saldo a `saldos_banco` (fuente `Mercado Pago`) y el reporte "Todas las transacciones" a `mp_reporte`. pg_cron `mercadopago-sync` la llama cada hora con la clave de `privado.config`. |
 | `departamento.js` / `departamento.css` | Pestaña "Depto": dividendos pagados y restantes, gastos comunes y costos de compra (solo lectura). |
 | `schema.sql` | Esquema completo de Supabase para recrear la base. |
 | `gmail-sync/Code.gs` | Apps Script que lee correos del banco y los inserta en Supabase. |
@@ -42,6 +44,7 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 - `diccionario`: `codigo` (texto que aparece en la descripción) → `categoria` + `tipo`. Único por (`codigo`, `user_id`).
 - `presupuestos`: `categoria`, `limite_mensual`, `alerta_porcentaje`.
 - `archivos_subidos`: registro de cada cartola subida.
+- `integraciones` (solo lectura para la app): estado de cada conexión (conectado, último sync, último error). `mp_reporte`: filas crudas del reporte de Mercado Pago; aún no se copian a `movimientos` (pendiente revisar columnas reales y evitar duplicados con los correos). El token de Mercado Pago nunca va a la app, al repo ni al chat.
 - `saldos_banco`: saldos reales que informa el propietario (en la app o a un asistente con un pantallazo). Una fila por saldo: `fuente` (igual que en movimientos), `fecha`, `saldo`. Cuadre: saldo anterior + Σ(abono − cargo) de esa fuente con fecha posterior y hasta el nuevo saldo; los movimientos del mismo día del saldo se dan por incluidos. Una diferencia negativa = faltan cargos; positiva = faltan abonos o hay cargos duplicados. Nunca guardar números de cuenta.
 - `credito_hipotecario`: una fila por usuario con las condiciones del crédito (plazo en cuotas, primera cuota, dividendo en UF, cuotas pagadas y saldo en UF a `fecha_ref`). Se actualiza a mano con cada Comunicación Trimestral del banco (PDF con clave). No guardar números de operación ni de cuenta. La pestaña Depto suma a `cuotas_pagadas_ref` los dividendos de `movimientos` posteriores a `fecha_ref`.
 - `movimientos_duplicados_respaldo`: 26 duplicados borrados el 08/12/2026 (respaldo, se puede eliminar más adelante).
