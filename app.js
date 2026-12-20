@@ -5,7 +5,7 @@ import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy,
 import { renderPlanning, resetPlanning } from './planning.js?v=1'
 import { merchantName, merchantKey } from './category-explorer.js?v=8'
 import { renderDepto, deptoSnapshot } from './departamento.js?v=4'
-import { cuadreBanco, renderCuadre } from './saldos.js?v=4'
+import { cuadreBanco, renderCuadre, deudaTarjeta } from './saldos.js?v=5'
 import { renderAjustes } from './ajustes.js?v=1'
 import { mpResumen, renderMP } from './mercadopago.js?v=4'
 import { inversionesSnapshot, renderInversiones } from './inversiones.js?v=2'
@@ -584,14 +584,14 @@ async function renderNecPresc(){
   renderTipos(root,resumenTipos(state.movs,mesLocal().slice(0,7),{esGasto,esExtra,meses:6}),{fmt,esc,tope,umbral:UMBRAL_EXTRAORDINARIO,hoy:new Date(),onTope:async v=>{const {error}=await sb.from('metas').upsert({user_id:owner,clave:'tope_prescindible',valor:v,updated_at:new Date().toISOString()});if(error)throw error;await renderNecPresc()}})
 }
 
-async function renderCapitalTotal(cuenta,mpSaldo){
+async function renderCapitalTotal(cuenta,mpSaldo,deudaTC=0){
   const root=document.getElementById('capital-total'),owner=state.userId; if(!root||!owner)return
   let inv=null,credit=null
   try{const [a,b]=await Promise.all([sb.from('inversiones').select('*').eq('user_id',owner),sb.from('credito_hipotecario').select('*').eq('user_id',owner).maybeSingle()]);if(!a.error)inv=inversionesSnapshot(a.data||[]);if(!b.error)credit=b.data}catch(e){console.warn('Capital:',e)}
   const ind=await getIndicadores(); if(state.userId!==owner)return
   const dep=credit?deptoSnapshot(state.movs,credit,mesLocal().slice(0,7),ind?.uf?.valor||null).patrimonio:null
   renderCapital(root,[
-    {nombre:'Cuenta corriente',detalle:'Saldo estimado hoy',valor:cuenta,color:'#8fb0ff',liquido:true},
+    {nombre:'Cuenta corriente',detalle:deudaTC?'Saldo estimado menos tarjeta por pagar':'Saldo estimado hoy',valor:cuenta!=null?cuenta-deudaTC:null,color:'#8fb0ff',liquido:true},
     {nombre:'Mercado Pago',detalle:'Saldo estimado hoy',valor:mpSaldo,color:'#ffd65c',liquido:true},
     {nombre:'Inversiones',detalle:inv?'Acciones, fondo y APV':'',valor:inv?.total??null,color:'#c5a3f5',liquido:false},
     {nombre:'Departamento',detalle:dep?('Pagado: '+(dep.pctPropio*100).toLocaleString('es-CL',{maximumFractionDigits:1})+'% de UF '+dep.precioUF.toLocaleString('es-CL')):'',valor:dep?.propio??null,color:'#7fd1a4',liquido:false},
@@ -615,8 +615,8 @@ async function renderCuadreBanco(){
     if(error)throw error
     await renderCuadreBanco()
   }})
-  const cuadre=cuadreBanco(state.movs,saldos,'Débito'); renderCapitalTotal(cuadre?.estimado??null, mpData?.saldo?.estimado ?? (mp?Number(mp.saldo):null));
-  renderCuadre(root,cuadre,{fmt,esc,mp:mpData?.saldo?{saldo:mpData.saldo.estimado,fecha:mpData.saldo.fecha}:(mp?{saldo:Number(mp.saldo),fecha:mp.fecha}:null),merchantName:m=>merchantName(m,aliases),onAll:()=>{irATab('movimientos');document.getElementById('f-mes').value='';document.getElementById('f-group').value='';updateLeafOptions('');document.getElementById('f-texto').value='';document.getElementById('f-tipo').value='';aplicarFiltros()},onSave:async monto=>{
+  const cuadre=cuadreBanco(state.movs,saldos,'Débito'), tc=deudaTarjeta(state.movs,saldos); renderCapitalTotal(cuadre?.estimado??null, mpData?.saldo?.estimado ?? (mp?Number(mp.saldo):null), tc?.deuda||0);
+  renderCuadre(root,cuadre,{fmt,esc,tc,mp:mpData?.saldo?{saldo:mpData.saldo.estimado,fecha:mpData.saldo.fecha}:(mp?{saldo:Number(mp.saldo),fecha:mp.fecha}:null),merchantName:m=>merchantName(m,aliases),onAll:()=>{irATab('movimientos');document.getElementById('f-mes').value='';document.getElementById('f-group').value='';updateLeafOptions('');document.getElementById('f-texto').value='';document.getElementById('f-tipo').value='';aplicarFiltros()},onSave:async monto=>{
     const ahora=new Date(),fecha=mesLocal().slice(0,7)+'-'+String(ahora.getDate()).padStart(2,'0')
     const {error}=await sb.from('saldos_banco').insert({user_id:owner,fuente:'Débito',fecha,capturado_en:ahora.toISOString(),saldo:monto,nota:'Ingresado en la app'})
     if(error)throw error

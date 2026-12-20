@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (12) — Deuda de tarjetas de crédito
+
+- `deudaTarjeta` (saldos.js): último saldo informado con fuente `TC` en `saldos_banco` (deuda) + compras con tarjeta (fuente TC) − pagos de tarjeta (categoría `Pago Tarjeta de Crédito`) − abonos a la tarjeta. Mismo día del saldo: cuenta solo lo registrado después (`created_at`).
+- El total disponible del Resumen resta la tarjeta por pagar y la muestra en su propia casilla; el Capital total también la descuenta de la cuenta corriente.
+- Punto de partida: deuda $0 al 20-12-2026 17:17, con los cupos de ambas tarjetas completos (pantallazos).
+
 ## 2026-12-20 (11) — Traspasos y pago de tarjetas no son gastos en el saldo
 
 - Bloque de saldo: los movimientos tipo `Movimiento interno` (traspasos a cuentas propias) y `Excluir` (pago de tarjeta) se muestran en una línea aparte "↔ Traspasos a tus cuentas y pago de tarjetas", no como gastos. El saldo estimado no cambia.

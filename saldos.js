@@ -11,6 +11,28 @@ const sumar = list => list.reduce((r, m) => {
   return r
 }, { ingresos: 0, gastos: 0, traspasos: 0 })
 
+const tsMov = m => m.created_at ? new Date(String(m.created_at).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(m.created_at)) ? '' : 'Z')).getTime() : null
+// ¿El movimiento ocurrió después del momento del saldo? Mismo día: se decide por la hora en que se registró.
+const despuesDe = (m, ancla) => {
+  const d = String(m.fecha || '').slice(0, 10), ad = ancla.fecha
+  if (d !== ad) return d > ad
+  const t = tsMov(m), a = ancla.capturado_en ? new Date(ancla.capturado_en).getTime() : null
+  return t != null && a != null ? t > a : false
+}
+
+/** Deuda de tarjetas de crédito: último saldo informado (fuente 'TC') + compras con tarjeta − pagos − abonos a la tarjeta. */
+export function deudaTarjeta(movs, saldos) {
+  const ancla = (saldos || []).filter(s => s.fuente === 'TC').sort((a, b) => (a.fecha + (a.capturado_en || '')).localeCompare(b.fecha + (b.capturado_en || ''))).at(-1)
+  if (!ancla) return null
+  let compras = 0, pagos = 0, abonos = 0
+  for (const m of movs) {
+    if (!despuesDe(m, ancla)) continue
+    if (m.fuente === 'TC') { compras += Number(m.cargo) || 0; abonos += Number(m.abono) || 0 }
+    else if (m.categoria === 'Pago Tarjeta de Crédito') pagos += Number(m.cargo) || 0
+  }
+  return { base: Number(ancla.saldo), fecha: ancla.fecha, compras, pagos, abonos, deuda: Math.max(0, Math.round(Number(ancla.saldo) + compras - pagos - abonos)) }
+}
+
 /** saldos: filas de saldos_banco. Los movimientos del mismo día de un saldo se dan por incluidos en él. */
 export function cuadreBanco(movs, saldos, fuente = 'Débito') {
   const lista = (saldos || []).filter(s => s.fuente === fuente)
@@ -29,7 +51,7 @@ export function cuadreBanco(movs, saldos, fuente = 'Débito') {
 }
 
 export function renderCuadre(root, c, h) {
-  const { fmt, esc, onSave, onAll } = h, mp = h.mp && Number.isFinite(h.mp.saldo) ? h.mp : null
+  const { fmt, esc, onSave, onAll } = h, mp = h.mp && Number.isFinite(h.mp.saldo) ? h.mp : null, tc = h.tc || null
   const name = typeof h.merchantName === 'function' ? h.merchantName : m => String(m.descripcion || '')
   if (!root) return
   const fecha = f => { const [y, m, d] = String(f).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) }
@@ -49,9 +71,9 @@ export function renderCuadre(root, c, h) {
     }).join('')
     root.innerHTML = `<section class="saldo-hero" aria-label="Saldo de la cuenta corriente">
       <div class="saldo-head"><p class="saldo-kicker">${mp ? 'MIS CUENTAS' : 'CUENTA CORRIENTE'}</p><small>${c.countDesde ? 'Estimado con lo registrado' : 'Igual al banco'}</small></div>
-      <p class="saldo-label">${mp ? 'Total disponible hoy' : 'Saldo disponible hoy'}</p>
-      <div class="saldo-big">${esc(fmt(c.estimado + (mp ? mp.saldo : 0)))}</div>
-      ${mp ? `<div class="saldo-split"><div><small>Cuenta corriente</small><b>${esc(fmt(c.estimado))}</b></div><div><small>Mercado Pago · ${esc(fecha(mp.fecha))}</small><b>${esc(fmt(mp.saldo))}</b></div></div><p class="saldo-sub">Cuenta corriente</p>` : ''}
+      <p class="saldo-label">${mp || tc ? 'Total disponible hoy' + (tc ? ' (descontando la tarjeta)' : '') : 'Saldo disponible hoy'}</p>
+      <div class="saldo-big">${esc(fmt(c.estimado + (mp ? mp.saldo : 0) - (tc ? tc.deuda : 0)))}</div>
+      ${mp || tc ? `<div class="saldo-split"><div><small>Cuenta corriente</small><b>${esc(fmt(c.estimado))}</b></div>${mp ? `<div><small>Mercado Pago</small><b>${esc(fmt(mp.saldo))}</b></div>` : ''}${tc ? `<div><small>Tarjeta por pagar</small><b class="${tc.deuda ? 'neg' : 'pos'}">${tc.deuda ? '−' + esc(fmt(tc.deuda)) : '$0 ✓'}</b></div>` : ''}</div>${tc ? `<p class="saldo-note">Tarjeta: ${esc(fmt(tc.base))} al ${esc(fecha(tc.fecha))} + compras ${esc(fmt(tc.compras))} − pagos ${esc(fmt(tc.pagos + tc.abonos))}.</p>` : ''}<p class="saldo-sub">Cuenta corriente</p>` : ''}
       <ol class="saldo-steps">
         <li><span>Saldo en el banco · ${esc(fecha(c.ultimo.fecha))}</span><b>${esc(fmt(c.ultimo.saldo))}</b></li>
         <li><span>+ Ingresos desde entonces</span><b class="pos">+${esc(fmt(c.ingresos))}</b></li>

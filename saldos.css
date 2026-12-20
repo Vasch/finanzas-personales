@@ -152,3 +152,5 @@
 .cap-list em{font-style:normal;font-size:12px;color:#9fb1cc;text-align:right}
 .cap-note{margin:10px 0 0;font-size:12px;color:#9fb1cc;line-height:1.45}
 @media(max-width:620px){.cap-card{padding:18px;border-radius:16px}}
+.saldo-split{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.saldo-split .neg{color:#f2a3a3}.saldo-split .pos{color:#7fd1a4}
