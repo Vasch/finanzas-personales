@@ -10,7 +10,7 @@ const PURCHASE = ['Crédito Hipotecario (PIE)', 'Crédito Hipotecario: Corredora
 export const isDividend = m => m.categoria === 'Crédito Hipotecario' && /dividendo/i.test(m.descripcion || '') && amount(m) > 0
 const isCommonFee = m => m.categoria === 'Gastos Comunes' && amount(m) > 0
 
-export function deptoSnapshot(movs, credit, nowMonth) {
+export function deptoSnapshot(movs, credit, nowMonth, ufHoy = null) {
   const dividends = movs.filter(isDividend).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)))
   const c = credit || null
   let paid = dividends.length, offset = 0
@@ -26,7 +26,8 @@ export function deptoSnapshot(movs, credit, nowMonth) {
   const remaining = total ? Math.max(0, total - paid) : null
   const divUF = c ? Number(c.dividendo_uf) : null
   // UF implícita: monto en pesos del último dividendo dividido por su valor en UF.
-  const uf = c && last && divUF > 0 ? amount(last) / divUF : null
+  const ufImplicita = c && last && divUF > 0 ? amount(last) / divUF : null
+  const uf = ufHoy || ufImplicita
   const remainingUF = remaining != null && divUF ? remaining * divUF : null
   const first = c ? String(c.primera_cuota).slice(0, 7) : ''
   const endMonth = c && validMonth(first) ? addMonth(first, total - 1) : ''
@@ -75,7 +76,7 @@ const keyIcon = icon('M14 7a4 4 0 1 1-3.5 6L4 19.5V21h3v-2h2v-2h2l1.5-1.5A4 4 0 
 export function renderDepto(root, movs, credit, h) {
   const { fmt, esc, nombreMes, nowMonth } = h
   const name = typeof h.merchantName === 'function' ? h.merchantName : m => String(m.descripcion || '')
-  const s = deptoSnapshot(movs, credit, nowMonth)
+  const s = deptoSnapshot(movs, credit, nowMonth, h.ufHoy || null)
   const pct = s.total ? Math.min(100, s.paid / s.total * 100) : 0
   const pctTxt = pct.toLocaleString('es-CL', { maximumFractionDigits: 1 }) + '%'
   const refDate = s.credit ? new Date(String(s.credit.fecha_ref) + 'T12:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
@@ -108,7 +109,7 @@ export function renderDepto(root, movs, credit, h) {
   const ficha = c ? '<div class="dep-facts"><div><small>Precio</small><b>' + ufFmt(c.precio_uf, 0) + '</b></div><div><small>Pie</small><b>' + ufFmt(c.pie_uf) + '</b></div><div><small>Crédito</small><b>' + ufFmt(c.monto_credito_uf) + '</b></div><div><small>Plazo</small><b>' + Math.round(c.plazo_cuotas / 12) + ' años · tasa ' + esc(String(c.tasa_tipo || '').toLowerCase()) + '</b></div><div><small>CAEV</small><b>' + Number(c.caev).toLocaleString('es-CL') + '%</b></div></div>' : ''
   const buyCard = '<section class="plan-card plan-wide" id="dep-compra"><div class="plan-heading"><span class="plan-icon violet">' + keyIcon + '</span><div><h3>Compra del departamento</h3><p class="hint">Lo que pagaste para comprarlo, aparte de los dividendos.</p></div></div>' + ficha + '<div class="plan-duo dep-duo-one"><div><small>Total pagado en la compra</small><strong>' + fmt(s.purchaseTotal) + '</strong></div></div><div class="plan-list">' + (purchaseList || '<p class="hint">Sin pagos de compra registrados.</p>') + '</div><p class="plan-note">El pie no se cuenta como gasto del mes en el resumen (es patrimonio), pero sí aparece aquí como parte de lo invertido.</p></section>'
 
-  const note = s.credit ? '<p class="plan-note dep-foot">' + homeIcon.replace('<svg', '<svg class="dep-foot-icon"') + ' Cuotas pagadas y saldo según ' + esc(s.credit.fuente || 'el banco') + ', más los dividendos cargados después. "Falta por pagar" multiplica las cuotas que quedan por el dividendo actual en UF y lo convierte con la UF implícita del último cargo (' + (s.uf ? fmt(s.uf) : '—') + '); no considera prepagos ni cambios de seguros. Incluye intereses y seguros, por eso es mayor que la deuda.</p>' : ''
+  const note = s.credit ? '<p class="plan-note dep-foot">' + homeIcon.replace('<svg', '<svg class="dep-foot-icon"') + ' Cuotas pagadas y saldo según ' + esc(s.credit.fuente || 'el banco') + ', más los dividendos cargados después. "Falta por pagar" multiplica las cuotas que quedan por el dividendo actual en UF y lo convierte con ' + (h.ufHoy ? 'la UF de hoy (' + fmt(s.uf) + ', mindicador.cl)' : 'la UF implícita del último cargo (' + (s.uf ? fmt(s.uf) : '—') + ')') + '; no considera prepagos ni cambios de seguros. Incluye intereses y seguros, por eso es mayor que la deuda.</p>' : ''
 
   root.innerHTML = hero + kpis + '<div class="plan-grid">' + divCard + feeCard + buyCard + '</div>' + note
 }

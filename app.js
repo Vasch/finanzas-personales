@@ -4,12 +4,13 @@ import { summarize, renderOverview, renderTrend } from './overview.js?v=3'
 import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy, typeMix, mixMarkup, renderOpportunity, installTaxonomy, resetTaxonomy, availableLeaves, metadataFor } from './taxonomy.js?v=8'
 import { renderPlanning, resetPlanning } from './planning.js?v=1'
 import { merchantName, merchantKey } from './category-explorer.js?v=8'
-import { renderDepto } from './departamento.js?v=2'
+import { renderDepto } from './departamento.js?v=3'
 import { cuadreBanco, renderCuadre } from './saldos.js?v=3'
 import { renderAjustes } from './ajustes.js?v=1'
 import { mpResumen, renderMP } from './mercadopago.js?v=2'
 import { inversionesSnapshot, renderInversiones } from './inversiones.js?v=1'
-import { deudasSnapshot, renderDeudas } from './deudas.js?v=2'
+import { deudasSnapshot, renderDeudas } from './deudas.js?v=3'
+import { getIndicadores } from './indicadores.js?v=1'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -148,7 +149,7 @@ async function loadTaxonomy(owner){
  return out;
 }
 async function renderInversionesTab(){ const root=document.getElementById('inversiones-content'),owner=state.userId; if(!owner||!root)return; root.innerHTML='<p class="hint">Cargando inversiones…</p>'; let rows=[]; try{const {data,error}=await sb.from('inversiones').select('*').eq('user_id',owner);if(error)throw error;rows=data||[]}catch(e){console.warn('Inversiones:',e)} if(state.userId!==owner)return; renderInversiones(root,inversionesSnapshot(rows),{fmt,esc}); }
-async function renderDeudasTab(){ const root=document.getElementById('deudas-content'),owner=state.userId; if(!owner||!root)return; root.innerHTML='<p class="hint">Cargando deudas…</p>'; let rows=[]; try{const {data,error}=await sb.from('deudas').select('*').eq('user_id',owner);if(error)throw error;rows=data||[]}catch(e){console.warn('Deudas:',e)} if(state.userId!==owner)return; renderDeudas(root,deudasSnapshot(rows,state.movs),{fmt,esc}); }
+async function renderDeudasTab(){ const root=document.getElementById('deudas-content'),owner=state.userId; if(!owner||!root)return; root.innerHTML='<p class="hint">Cargando deudas…</p>'; let rows=[]; try{const {data,error}=await sb.from('deudas').select('*').eq('user_id',owner);if(error)throw error;rows=data||[]}catch(e){console.warn('Deudas:',e)} if(state.userId!==owner)return; const ind=await getIndicadores(); if(state.userId!==owner)return; renderDeudas(root,deudasSnapshot(rows,state.movs,ind),{fmt,esc}); }
 async function renderDeptoTab(){
  const root=document.getElementById('depto-content'),owner=state.userId;
  if(!owner||!root)return;
@@ -160,7 +161,7 @@ async function renderDeptoTab(){
  let aliases=new Map();
  try{aliases=await loadMerchantAliases(owner)}catch(e){console.warn('Homologaciones:',e)}
  if(state.userId!==owner)return;
- renderDepto(root,state.movs,credit,{fmt,esc,nombreMes,nowMonth:mesLocal(),merchantName:m=>merchantName(m,aliases)});
+ const ind=await getIndicadores(); if(state.userId!==owner)return; renderDepto(root,state.movs,credit,{fmt,esc,nombreMes,nowMonth:mesLocal(),ufHoy:ind?.uf?.valor||null,merchantName:m=>merchantName(m,aliases)});
 }
 async function renderPlan(){
  const root=document.getElementById('planning-content'),owner=state.userId,seq=++state.planningSequence;

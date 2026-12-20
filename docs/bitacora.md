@@ -2,6 +2,13 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (6) — UF y UTM en línea
+
+- `indicadores.js`: UF/UTM/dólar del día desde mindicador.cl (datos del Banco Central y SII), sin clave.
+- Deudas: saldo y próxima cuota del Fondo Solidario se calculan como UTM × UTM de hoy (`deudas.saldo_en_unidad`).
+- Depto: "Falta por pagar" y próxima cuota usan la UF del día; si la API falla, vuelve a la UF implícita del último dividendo.
+- Pedido del propietario: las deudas en UTM/UF deben transformarse mes a mes.
+
 ## 2026-12-20 (5) — Fondo Solidario con saldo real
 
 - `deudas` suma columnas de cuotas (pagadas, restantes, unidad, valor en unidad, próximo y último vencimiento). Saldo del Fondo Solidario cargado desde la consulta oficial (detalles en Notion).

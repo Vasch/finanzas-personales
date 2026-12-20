@@ -1,7 +1,8 @@
 // Pestaña "Deudas": estado de cada deuda (tabla public.deudas) y sus pagos, tomados de los
 // movimientos con la misma categoría (no se duplican pagos). Los montos viven solo en Supabase.
 
-export function deudasSnapshot(deudas, movs) {
+/** ind: indicadores del día ({utm:{valor}, uf:{valor}}); convierte saldos y cuotas en UTM/UF a pesos de hoy. */
+export function deudasSnapshot(deudas, movs, ind = null) {
   const lista = (deudas || []).slice().sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(d => {
     const pagos = (movs || []).filter(m => m.categoria === d.categoria && Number(m.cargo) > 0)
       .map(m => ({ fecha: String(m.fecha).slice(0, 10), monto: Number(m.cargo) || 0, descripcion: m.descripcion || '', fuente: m.fuente || '' }))
@@ -11,7 +12,14 @@ export function deudasSnapshot(deudas, movs) {
     const total = pagos.reduce((s, p) => s + p.monto, 0)
     const desde = pagos.length ? pagos[pagos.length - 1].fecha : null
     const anioCuota = d.cuota_anual_anio ? String(d.cuota_anual_anio) : null
-    return { ...d, saldo: d.saldo == null ? null : Number(d.saldo), cuota_anual: d.cuota_anual == null ? null : Number(d.cuota_anual), pagos, porAnio, total, desde, pagadoAnioCuota: anioCuota ? (porAnio[anioCuota] || 0) : null }
+    const unidad = d.cuota_unidad && ind ? ind[String(d.cuota_unidad).toLowerCase()] : null
+    let saldo = d.saldo == null ? null : Number(d.saldo), cuota = d.cuota_anual == null ? null : Number(d.cuota_anual), saldoFecha = d.saldo_fecha, valorUnidad = null
+    if (unidad?.valor) {
+      valorUnidad = unidad.valor
+      if (d.saldo_en_unidad != null) { saldo = Math.round(Number(d.saldo_en_unidad) * unidad.valor); saldoFecha = unidad.fecha || saldoFecha }
+      if (d.cuota_en_unidad != null) cuota = Math.round(Number(d.cuota_en_unidad) * unidad.valor)
+    }
+    return { ...d, saldo, saldo_fecha: saldoFecha, valorUnidad, cuota_anual: cuota, pagos, porAnio, total, desde, pagadoAnioCuota: anioCuota ? (porAnio[anioCuota] || 0) : null }
   })
   const vigentes = lista.filter(d => d.estado !== 'Saldado')
   return {
@@ -38,7 +46,7 @@ export function renderDeudas(root, s, h) {
     const filas = d.pagos.map(p => `<li><span>${esc(p.descripcion)}</span><small>${esc(fecha(p.fecha))}</small><b>${esc(fmt(p.monto))}</b></li>`).join('')
     const saldoTxt = saldado ? fmt(0) : d.saldo != null ? fmt(d.saldo) : 'Por confirmar'
     return `<article class="deu-card ${saldado ? 'ok' : 'open'}">
-      <div class="deu-head"><div><h3>${esc(d.nombre)}</h3><small>${saldado && d.fecha_cierre ? 'Saldado el ' + esc(fecha(d.fecha_cierre)) : d.saldo_fecha ? 'Saldo al ' + esc(fecha(d.saldo_fecha)) + (d.cuota_unidad ? ', en pesos al valor ' + esc(d.cuota_unidad) + ' de ese día' : '') : 'Vigente'}</small></div><span class="deu-pill">${saldado ? '✓ Saldado' : '● Vigente'}</span></div>
+      <div class="deu-head"><div><h3>${esc(d.nombre)}</h3><small>${saldado && d.fecha_cierre ? 'Saldado el ' + esc(fecha(d.fecha_cierre)) : d.saldo_fecha ? 'Saldo al ' + esc(fecha(d.saldo_fecha)) + (d.cuota_unidad ? ', ' + (d.saldo_en_unidad != null ? esc(Number(d.saldo_en_unidad).toLocaleString('es-CL', { maximumFractionDigits: 3 })) + ' ' : '') + esc(d.cuota_unidad) + (d.valorUnidad ? ' × ' + esc(fmt(d.valorUnidad)) : '') : '') : 'Vigente'}</small></div><span class="deu-pill">${saldado ? '✓ Saldado' : '● Vigente'}</span></div>
       <div class="deu-kpis">
         <div><small>Saldo pendiente</small><strong class="${saldado ? 'pos' : d.saldo == null ? 'warn' : ''}">${esc(saldoTxt)}</strong></div>
         <div><small>Pagos registrados${d.desde ? ' desde ' + esc(fecha(d.desde)) : ''}</small><strong>${esc(fmt(d.total))}</strong><span>${d.pagos.length} pago${d.pagos.length === 1 ? '' : 's'}</span></div>
