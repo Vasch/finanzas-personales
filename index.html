@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="taxonomy.css?v=4">
   <link rel="stylesheet" href="planning.css?v=1">
   <link rel="stylesheet" href="departamento.css?v=1">
-  <link rel="stylesheet" href="saldos.css?v=1">
+  <link rel="stylesheet" href="saldos.css?v=2">
 </head>
 <body>
   
@@ -58,8 +58,8 @@
         <div><p class="eyebrow">MI ESPACIO · FINANZAS PERSONALES</p><h2 class="page-title">Resumen financiero.</h2><p class="page-description">Comprende tus gastos y organiza tus finanzas en una sola vista.</p></div>
         <div class="period-control"><label for="f-mes-inicio">Período de análisis</label><select id="f-mes-inicio"><option value="">Todos los meses</option></select></div>
       </div>
-      <div id="radar-financiero" aria-live="polite"></div>
       <div id="cuadre-banco"></div>
+      <div id="radar-financiero" aria-live="polite"></div>
       <div class="st-heading"><div><p class="eyebrow">01 / GASTOS</p><h2>¿Dónde va tu dinero?</h2></div><p class="hint">Explora cada categoría, comercio y compra.</p></div>
       <section id="category-hierarchy" class="tax-panel" aria-label="Mapa de categorías"></section>
       <details class="legacy-detail st-details spending-detail"><summary>Más gráficos de categorías y tipo de gasto</summary><div class="st-spending">
@@ -150,6 +150,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'</script>
   <script>Chart.register(ChartDataLabels); Chart.defaults.plugins.datalabels.display = false;</script>
-  <script type="module" src="app.js?v=studio-13"></script>
+  <script type="module" src="app.js?v=studio-14"></script>
 </body>
 </html>

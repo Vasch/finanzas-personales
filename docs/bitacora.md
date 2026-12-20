@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-19 (2) — Saldo arriba en el Resumen
+
+- La tarjeta del saldo pasa a ser lo primero del Resumen: saldo disponible hoy en grande y cómo se construye (saldo del banco + ingresos − gastos registrados después), con los últimos 5 movimientos y un botón para verlos todos. Debajo siguen el flujo del período y los gastos.
+- El formulario para ingresar el saldo del banco queda plegado ("Actualizar con el saldo del banco").
+- Por qué: al abrir la app el primer dato debe ser cuánta plata hay; antes parecía vacía.
+
 ## 2026-12-19 — Cuadre con el banco
 
 - Tabla nueva `saldos_banco` (RLS por dueño) con los saldos reales que informa el propietario.

@@ -1,66 +1,68 @@
-// Cuadre con el banco: compara saldos reales (tabla saldos_banco) con los movimientos registrados.
-// Los montos viven solo en Supabase; este archivo no guarda datos.
+// Saldo de la cuenta corriente: parte del último saldo real (tabla saldos_banco) y le suma
+// lo registrado después. Los montos viven solo en Supabase; este archivo no guarda datos.
 
-const neto = (movs, fuente, desde, hasta) => {
-  let n = 0, count = 0
-  for (const m of movs) {
-    if (m.fuente !== fuente) continue
-    const f = String(m.fecha || '').slice(0, 10)
-    if (f <= desde || (hasta && f > hasta)) continue
-    n += (Number(m.abono) || 0) - (Number(m.cargo) || 0); count++
-  }
-  return { n, count }
-}
+const dia = m => String(m.fecha || '').slice(0, 10)
+const desdeHasta = (movs, fuente, desde, hasta) => movs.filter(m => m.fuente === fuente && dia(m) > desde && (!hasta || dia(m) <= hasta))
+const sumar = list => list.reduce((r, m) => { r.ingresos += Number(m.abono) || 0; r.gastos += Number(m.cargo) || 0; return r }, { ingresos: 0, gastos: 0 })
 
-/** saldos: filas de saldos_banco de una fuente. Movimientos del mismo día del saldo se cuentan como ya incluidos. */
+/** saldos: filas de saldos_banco. Los movimientos del mismo día de un saldo se dan por incluidos en él. */
 export function cuadreBanco(movs, saldos, fuente = 'Débito') {
   const lista = (saldos || []).filter(s => s.fuente === fuente)
     .sort((a, b) => (a.fecha + (a.capturado_en || '')).localeCompare(b.fecha + (b.capturado_en || '')))
   if (!lista.length) return null
   const tramos = []
   for (let i = 1; i < lista.length; i++) {
-    const a = lista[i - 1], b = lista[i]
-    const r = neto(movs, fuente, a.fecha, b.fecha)
-    const esperado = Number(a.saldo) + r.n
-    tramos.push({ desde: a.fecha, hasta: b.fecha, real: Number(b.saldo), esperado, diff: Number(b.saldo) - esperado, count: r.count })
+    const a = lista[i - 1], b = lista[i], s = sumar(desdeHasta(movs, fuente, a.fecha, b.fecha))
+    const esperado = Number(a.saldo) + s.ingresos - s.gastos
+    tramos.push({ desde: a.fecha, hasta: b.fecha, real: Number(b.saldo), esperado, diff: Number(b.saldo) - esperado })
   }
   const ultimo = lista[lista.length - 1]
-  const despues = neto(movs, fuente, ultimo.fecha, null)
-  return { fuente, ultimo: { ...ultimo, saldo: Number(ultimo.saldo) }, netoDesde: despues.n, countDesde: despues.count, estimado: Number(ultimo.saldo) + despues.n, tramos }
+  const despues = desdeHasta(movs, fuente, ultimo.fecha, null).sort((a, b) => dia(b).localeCompare(dia(a)) || (b.id || 0) - (a.id || 0))
+  const s = sumar(despues)
+  return { fuente, ultimo: { ...ultimo, saldo: Number(ultimo.saldo) }, ingresos: s.ingresos, gastos: s.gastos, netoDesde: s.ingresos - s.gastos, countDesde: despues.length, movimientos: despues, estimado: Number(ultimo.saldo) + s.ingresos - s.gastos, tramos }
 }
 
 export function renderCuadre(root, c, h) {
-  const { fmt, esc, onSave } = h
+  const { fmt, esc, onSave, onAll } = h
+  const name = typeof h.merchantName === 'function' ? h.merchantName : m => String(m.descripcion || '')
   if (!root) return
   const fecha = f => { const [y, m, d] = String(f).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) }
-  const signo = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n))
-  let body
+  const form = (abierto) => `<details class="saldo-update"${abierto ? ' open' : ''}><summary>${c ? 'Actualizar con el saldo del banco' : 'Ingresar saldo del banco'}</summary>
+    <form class="cuadre-form"><label for="cuadre-monto">Saldo disponible hoy</label><input id="cuadre-monto" inputmode="numeric" autocomplete="off" placeholder="Ej: 1.250.000" required><button type="submit">Guardar</button><span class="cuadre-status" aria-live="polite"></span></form></details>`
   if (!c) {
-    body = '<p class="hint">Registra el saldo disponible de tu cuenta corriente para cuadrar la app con el banco.</p>'
+    root.innerHTML = `<section class="saldo-hero" aria-label="Saldo de la cuenta corriente"><p class="saldo-kicker">CUENTA CORRIENTE</p><p class="saldo-label">Saldo disponible</p><div class="saldo-big">—</div><p class="saldo-note">Ingresa el saldo que muestra tu banco y la app irá sumando y restando cada movimiento.</p>${form(true)}</section>`
   } else {
     const t = c.tramos[c.tramos.length - 1]
-    let estado = ''
-    if (t) {
-      if (Math.abs(t.diff) <= 1) estado = `<p class="cuadre-ok">✓ Cuadrado entre el ${esc(fecha(t.desde))} y el ${esc(fecha(t.hasta))}.</p>`
-      else estado = `<p class="cuadre-warn">⚠ Entre el ${esc(fecha(t.desde))} y el ${esc(fecha(t.hasta))} hay ${esc(signo(t.diff))} de diferencia: ${t.diff < 0 ? 'faltan gastos o traspasos por registrar' : 'faltan abonos por registrar, o hay gastos duplicados'}.</p>`
-    }
-    body = `<div class="cuadre-grid">
-      <div><small>Saldo real · ${esc(fecha(c.ultimo.fecha))}</small><strong>${esc(fmt(c.ultimo.saldo))}</strong></div>
-      <div><small>Movimientos desde entonces</small><strong>${esc(signo(c.netoDesde))}</strong><span>${c.countDesde} registrado${c.countDesde === 1 ? '' : 's'}</span></div>
-      <div class="accent"><small>Saldo estimado hoy</small><strong>${esc(fmt(c.estimado))}</strong></div>
-    </div>${estado}`
+    const estado = !t ? '' : Math.abs(t.diff) <= 1
+      ? `<p class="cuadre-ok">✓ Cuadra con el banco (${esc(fecha(t.desde))} → ${esc(fecha(t.hasta))})</p>`
+      : `<p class="cuadre-warn">⚠ Entre el ${esc(fecha(t.desde))} y el ${esc(fecha(t.hasta))} hay ${esc((t.diff > 0 ? '+' : '−') + fmt(Math.abs(t.diff)))} sin explicar: ${t.diff < 0 ? 'faltan gastos o traspasos por registrar' : 'faltan abonos por registrar, o hay gastos duplicados'}.</p>`
+    const top = c.movimientos.slice(0, 5)
+    const filas = top.map(m => {
+      const v = (Number(m.abono) || 0) - (Number(m.cargo) || 0)
+      return `<li><span class="saldo-mov-name">${esc(name(m))}</span><small>${esc(fecha(dia(m)))}</small><b class="${v >= 0 ? 'pos' : 'neg'}">${esc((v >= 0 ? '+' : '−') + fmt(Math.abs(v)))}</b></li>`
+    }).join('')
+    root.innerHTML = `<section class="saldo-hero" aria-label="Saldo de la cuenta corriente">
+      <div class="saldo-head"><p class="saldo-kicker">CUENTA CORRIENTE</p><small>${c.countDesde ? 'Estimado con lo registrado' : 'Igual al banco'}</small></div>
+      <p class="saldo-label">Saldo disponible hoy</p>
+      <div class="saldo-big">${esc(fmt(c.estimado))}</div>
+      <ol class="saldo-steps">
+        <li><span>Saldo en el banco · ${esc(fecha(c.ultimo.fecha))}</span><b>${esc(fmt(c.ultimo.saldo))}</b></li>
+        <li><span>+ Ingresos desde entonces</span><b class="pos">+${esc(fmt(c.ingresos))}</b></li>
+        <li><span>− Gastos desde entonces</span><b class="neg">−${esc(fmt(c.gastos))}</b></li>
+        <li class="total"><span>= Saldo estimado</span><b>${esc(fmt(c.estimado))}</b></li>
+      </ol>
+      ${estado}
+      ${top.length ? `<div class="saldo-movs"><p class="saldo-sub">Últimos movimientos</p><ul>${filas}</ul>${c.countDesde > top.length ? `<button type="button" class="saldo-all">Ver los ${c.countDesde}</button>` : ''}</div>` : `<p class="saldo-note">Sin movimientos nuevos desde el ${esc(fecha(c.ultimo.fecha))}.</p>`}
+      ${form(false)}
+    </section>`
+    root.querySelector('.saldo-all')?.addEventListener('click', () => onAll?.(c.ultimo.fecha))
   }
-  root.innerHTML = `<section class="card dashboard-card cuadre-card" aria-label="Cuadre con el banco">
-    <div class="cuadre-head"><h2>Cuadre con el banco</h2><span class="hint">Cuenta corriente</span></div>
-    ${body}
-    <form class="cuadre-form"><label for="cuadre-monto">Saldo disponible hoy</label><input id="cuadre-monto" inputmode="numeric" autocomplete="off" placeholder="Ej: 1.250.000" required><button type="submit">Cuadrar</button><span class="cuadre-status" aria-live="polite"></span></form>
-  </section>`
-  const form = root.querySelector('form')
-  form.addEventListener('submit', async e => {
+  const f = root.querySelector('form')
+  f.addEventListener('submit', async e => {
     e.preventDefault()
-    const st = form.querySelector('.cuadre-status')
-    const monto = Number(String(form.querySelector('input').value).replace(/[^\d-]/g, ''))
-    if (!Number.isFinite(monto) || !String(form.querySelector('input').value).match(/\d/)) { st.textContent = 'Escribe un monto.'; return }
+    const st = f.querySelector('.cuadre-status'), raw = String(f.querySelector('input').value)
+    const monto = Number(raw.replace(/[^\d-]/g, ''))
+    if (!/\d/.test(raw) || !Number.isFinite(monto)) { st.textContent = 'Escribe un monto.'; return }
     st.textContent = 'Guardando…'
     try { await onSave(monto); st.textContent = '' } catch (err) { st.textContent = 'No se pudo guardar.'; console.warn(err) }
   })

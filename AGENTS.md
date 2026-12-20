@@ -30,7 +30,7 @@ App personal de finanzas (Chile, Banco de Chile). Muestra ingresos, gastos, ahor
 | `app.js` | Toda la lógica (módulo ES). Secciones marcadas con `// ----------`. |
 | `styles.css` | Estilos (tema oscuro, variables CSS en `:root`). |
 | `sw.js` / `manifest.json` | PWA instalable. El service worker va a red primero y usa caché solo sin conexión. |
-| `saldos.js` / `saldos.css` | Tarjeta "Cuadre con el banco" en Resumen: saldo real informado, neto de movimientos posteriores, saldo estimado y diferencia entre dos saldos. |
+| `saldos.js` / `saldos.css` | Primer bloque del Resumen: saldo disponible hoy (último saldo real + ingresos − gastos registrados después), últimos movimientos, aviso si dos saldos reales no cuadran, y formulario para ingresar el saldo. |
 | `departamento.js` / `departamento.css` | Pestaña "Depto": dividendos pagados y restantes, gastos comunes y costos de compra (solo lectura). |
 | `schema.sql` | Esquema completo de Supabase para recrear la base. |
 | `gmail-sync/Code.gs` | Apps Script que lee correos del banco y los inserta en Supabase. |
