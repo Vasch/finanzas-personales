@@ -70,8 +70,9 @@ async function ensureConfig(token: string) {
     // Si la configuración existente no trae descripción ni medio de pago, se agregan esas columnas (sin quitar ninguna).
     const cfg = await g.json(), cols: Array<{ key: string }> = Array.isArray(cfg.columns) ? cfg.columns : []
     const tiene = new Set(cols.map(c => c.key)), faltan = COLUMNS.filter(k => !tiene.has(k))
-    if (!faltan.length) return null
-    const u = await mp(token, '/v1/account/settlement_report/config', { method: 'PUT', body: JSON.stringify({ ...cfg, columns: [...cols, ...faltan.map(key => ({ key }))] }) })
+    // include_withdraw: sin esto el reporte omite los traspasos de Mercado Pago a otras cuentas.
+    if (!faltan.length && cfg.include_withdraw === true) return null
+    const u = await mp(token, '/v1/account/settlement_report/config', { method: 'PUT', body: JSON.stringify({ ...cfg, include_withdraw: true, columns: [...cols, ...faltan.map(key => ({ key }))] }) })
     return u.ok ? null : 'columnas del reporte (' + u.status + ')'
   }
   const base = { file_name_prefix: 'finanzas', include_withdraw: true, show_fee_prevision: false, show_chargeback_cancel: true, coupon_detailed: true, shipping_detail: true, refund_detailed: true, display_timezone: 'GMT-03', notification_email_list: [], frequency: { hour: 3, type: 'daily', value: 1 } }

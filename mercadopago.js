@@ -25,7 +25,8 @@ export function nombreMP(r) {
   return 'Ingreso a Mercado Pago'
 }
 
-export function mpResumen(rows, anclaSaldo, nowMonth) {
+/** extra: traspasos que salieron de Mercado Pago según los correos (movimientos), por si el reporte no los trae. */
+export function mpResumen(rows, anclaSaldo, nowMonth, extra = []) {
   const year = nowMonth.slice(0, 4), meses = {}
   let gananciaAnio = 0, rentAnio = 0, cashAnio = 0, gananciaMes = 0, gastoMes = 0
   for (const r of rows) {
@@ -50,7 +51,16 @@ export function mpResumen(rows, anclaSaldo, nowMonth) {
   if (anclaSaldo) {
     const desde = new Date(anclaSaldo.capturado_en || anclaSaldo.fecha + 'T23:59:59-03:00').getTime()
     const mov = rows.filter(r => r.fecha && new Date(r.fecha).getTime() > desde)
-    saldo = { base: Number(anclaSaldo.saldo), fecha: anclaSaldo.fecha, neto: mov.reduce((s, r) => s + (Number(r.monto_neto) || 0), 0), n: mov.length }
+    let neto = mov.reduce((s, r) => s + (Number(r.monto_neto) || 0), 0)
+    const anclaDia = new Date(desde).toLocaleDateString('en-CA', { timeZone: 'America/Santiago' })
+    for (const e of extra) {
+      const monto = Number(e.cargo) || 0, dia = String(e.fecha).slice(0, 10)
+      if (!monto || dia <= anclaDia) continue
+      const t = new Date(dia + 'T12:00:00-03:00').getTime()
+      const yaEsta = rows.some(r => Math.abs((Number(r.monto_neto) || 0) + monto) < 1 && Math.abs(new Date(r.fecha).getTime() - t) < 4 * 86400e3)
+      if (!yaEsta) neto -= monto
+    }
+    saldo = { base: Number(anclaSaldo.saldo), fecha: anclaSaldo.fecha, neto, n: mov.length }
     saldo.estimado = Math.round(saldo.base + saldo.neto)
   }
   return { year, gananciaAnio: Math.round(gananciaAnio), rentAnio: Math.round(rentAnio), cashAnio: Math.round(cashAnio), gananciaMes: Math.round(gananciaMes), gastoMes: Math.round(gastoMes), serie, recientes, saldo }

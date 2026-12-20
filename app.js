@@ -7,7 +7,7 @@ import { merchantName, merchantKey } from './category-explorer.js?v=8'
 import { renderDepto } from './departamento.js?v=2'
 import { cuadreBanco, renderCuadre } from './saldos.js?v=3'
 import { renderAjustes } from './ajustes.js?v=1'
-import { mpResumen, renderMP } from './mercadopago.js?v=1'
+import { mpResumen, renderMP } from './mercadopago.js?v=2'
 
 const SUPABASE_URL = 'https://wdwlacdxlvrlthognfzn.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_3j__spC7dmwoMYibLZPXPQ_eTm-nC-6'
@@ -577,7 +577,7 @@ async function renderCuadreBanco(){
   let mpRows=null
   try{const {data:est}=await sb.from('integraciones').select('conectado').eq('user_id',owner).eq('proveedor','mercadopago').maybeSingle();if(est?.conectado){const {data,error}=await sb.from('mp_reporte').select('fecha,tipo,descripcion,monto_neto,datos').eq('user_id',owner).limit(5000);if(error)throw error;mpRows=data||[]}}catch(e){console.warn('Mercado Pago:',e)}
   if(state.userId!==owner)return
-  const mpData=mpRows?mpResumen(mpRows,mp,mesLocal().slice(0,7)):null
+  const mpData=mpRows?mpResumen(mpRows,mp,mesLocal().slice(0,7),state.movs.filter(m=>m.fuente==='Mercado Pago'&&/desde Mercado Pago/i.test(m.descripcion||'')&&Number(m.cargo)>0)):null
   renderMP(document.getElementById('mp-panel'),mpData,{fmt,esc,onSaldo:async monto=>{
     const ahora=new Date(),fecha=ahora.toLocaleDateString('en-CA',{timeZone:'America/Santiago'})
     const {error}=await sb.from('saldos_banco').insert({user_id:owner,fuente:'Mercado Pago',fecha,capturado_en:ahora.toISOString(),saldo:monto,nota:'Ingresado en la app'})

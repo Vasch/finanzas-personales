@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (2) — Cuadre de traspasos banco ↔ Mercado Pago
+
+- Los 8 traspasos del banco a Mercado Pago (feb–ago) aparecen en ambos lados (0–3 días de diferencia).
+- Los traspasos de Mercado Pago al banco NO venían en el reporte: la función ahora activa `include_withdraw` en la configuración del reporte.
+- Mientras tanto, el saldo estimado de Mercado Pago también resta los traspasos "desde Mercado Pago" que llegan por correo y que el reporte no trae (se descartan si el reporte ya tiene el mismo monto ±4 días).
+
 ## 2026-12-20 — Mercado Pago visible en el Resumen
 
 - Bloque "Tu plata en Mercado Pago" bajo el saldo: saldo estimado, ganancias del año y del mes (rentabilidad + cashback), gráfico de 12 meses y últimos pagos/abonos. Formulario para informar el saldo una vez.
