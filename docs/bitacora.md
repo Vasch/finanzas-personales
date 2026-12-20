@@ -2,6 +2,12 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (11) — Traspasos y pago de tarjetas no son gastos en el saldo
+
+- Bloque de saldo: los movimientos tipo `Movimiento interno` (traspasos a cuentas propias) y `Excluir` (pago de tarjeta) se muestran en una línea aparte "↔ Traspasos a tus cuentas y pago de tarjetas", no como gastos. El saldo estimado no cambia.
+- Mercado Pago: el saldo estimado suma también los traspasos de entrada que llegan por correo antes que el reporte (y resta los de salida); si son del mismo día del saldo informado, solo cuenta los registrados después (`created_at`). Se descartan si el reporte ya trae el mismo monto ±4 días.
+- Caso real: traspaso de $1.000.000 banco → Mercado Pago el 20-12 aparecía como gasto en la cuenta y no subía Mercado Pago.
+
 ## 2026-12-20 (10) — Capital total y lo pagado del depto
 
 - Resumen: bloque "Capital total" (`capital.js`) bajo el saldo disponible: cuenta corriente + Mercado Pago + inversiones + lo pagado del depto, con barra apilada y % de cada parte. No resta deudas (pedido del propietario: no considerar el Fondo Solidario).

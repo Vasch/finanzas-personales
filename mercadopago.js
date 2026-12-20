@@ -53,12 +53,14 @@ export function mpResumen(rows, anclaSaldo, nowMonth, extra = []) {
     const mov = rows.filter(r => r.fecha && new Date(r.fecha).getTime() > desde)
     let neto = mov.reduce((s, r) => s + (Number(r.monto_neto) || 0), 0)
     const anclaDia = new Date(desde).toLocaleDateString('en-CA', { timeZone: 'America/Santiago' })
+    // Traspasos con tu banco que llegan por correo antes que en el reporte de Mercado Pago (entrada + / salida −).
     for (const e of extra) {
-      const monto = Number(e.cargo) || 0, dia = String(e.fecha).slice(0, 10)
-      if (!monto || dia <= anclaDia) continue
+      const monto = (Number(e.abono) || 0) - (Number(e.cargo) || 0), dia = String(e.fecha).slice(0, 10)
+      // Mismo día del saldo: cuenta solo si se registró después de tomar ese saldo.
+      if (!monto || dia < anclaDia || (dia === anclaDia && !(e.created_at && new Date(String(e.created_at).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(e.created_at)) ? '' : 'Z')).getTime() > desde))) continue
       const t = new Date(dia + 'T12:00:00-03:00').getTime()
-      const yaEsta = rows.some(r => Math.abs((Number(r.monto_neto) || 0) + monto) < 1 && Math.abs(new Date(r.fecha).getTime() - t) < 4 * 86400e3)
-      if (!yaEsta) neto -= monto
+      const yaEsta = rows.some(r => Math.abs((Number(r.monto_neto) || 0) - monto) < 1 && Math.abs(new Date(r.fecha).getTime() - t) < 4 * 86400e3)
+      if (!yaEsta) neto += monto
     }
     saldo = { base: Number(anclaSaldo.saldo), fecha: anclaSaldo.fecha, neto, n: mov.length }
     saldo.estimado = Math.round(saldo.base + saldo.neto)

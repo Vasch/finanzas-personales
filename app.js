@@ -5,9 +5,9 @@ import { taxonomy, categoryFor, leafOf, pathFor, groupExpenses, renderHierarchy,
 import { renderPlanning, resetPlanning } from './planning.js?v=1'
 import { merchantName, merchantKey } from './category-explorer.js?v=8'
 import { renderDepto, deptoSnapshot } from './departamento.js?v=4'
-import { cuadreBanco, renderCuadre } from './saldos.js?v=3'
+import { cuadreBanco, renderCuadre } from './saldos.js?v=4'
 import { renderAjustes } from './ajustes.js?v=1'
-import { mpResumen, renderMP } from './mercadopago.js?v=2'
+import { mpResumen, renderMP } from './mercadopago.js?v=4'
 import { inversionesSnapshot, renderInversiones } from './inversiones.js?v=2'
 import { deudasSnapshot, renderDeudas } from './deudas.js?v=4'
 import { getIndicadores } from './indicadores.js?v=1'
@@ -608,7 +608,7 @@ async function renderCuadreBanco(){
   let mpRows=null
   try{const {data:est}=await sb.from('integraciones').select('conectado').eq('user_id',owner).eq('proveedor','mercadopago').maybeSingle();if(est?.conectado){const {data,error}=await sb.from('mp_reporte').select('fecha,tipo,descripcion,monto_neto,datos').eq('user_id',owner).limit(5000);if(error)throw error;mpRows=data||[]}}catch(e){console.warn('Mercado Pago:',e)}
   if(state.userId!==owner)return
-  const mpData=mpRows?mpResumen(mpRows,mp,mesLocal().slice(0,7),state.movs.filter(m=>m.fuente==='Mercado Pago'&&/desde Mercado Pago/i.test(m.descripcion||'')&&Number(m.cargo)>0)):null
+  const mpData=mpRows?mpResumen(mpRows,mp,mesLocal().slice(0,7),state.movs.filter(m=>m.fuente==='Mercado Pago'&&m.tipo==='Movimiento interno'&&(Number(m.cargo)>0||Number(m.abono)>0))):null
   renderMP(document.getElementById('mp-panel'),mpData,{fmt,esc,onSaldo:async monto=>{
     const ahora=new Date(),fecha=ahora.toLocaleDateString('en-CA',{timeZone:'America/Santiago'})
     const {error}=await sb.from('saldos_banco').insert({user_id:owner,fuente:'Mercado Pago',fecha,capturado_en:ahora.toISOString(),saldo:monto,nota:'Ingresado en la app'})

@@ -3,7 +3,13 @@
 
 const dia = m => String(m.fecha || '').slice(0, 10)
 const desdeHasta = (movs, fuente, desde, hasta) => movs.filter(m => m.fuente === fuente && dia(m) > desde && (!hasta || dia(m) <= hasta))
-const sumar = list => list.reduce((r, m) => { r.ingresos += Number(m.abono) || 0; r.gastos += Number(m.cargo) || 0; return r }, { ingresos: 0, gastos: 0 })
+// Traspasos entre cuentas propias y pagos de tarjeta mueven plata, pero no son ingresos ni gastos.
+const esTraspaso = m => m.tipo === 'Movimiento interno' || m.tipo === 'Excluir'
+const sumar = list => list.reduce((r, m) => {
+  const ab = Number(m.abono) || 0, ca = Number(m.cargo) || 0
+  if (esTraspaso(m)) r.traspasos += ab - ca; else { r.ingresos += ab; r.gastos += ca }
+  return r
+}, { ingresos: 0, gastos: 0, traspasos: 0 })
 
 /** saldos: filas de saldos_banco. Los movimientos del mismo día de un saldo se dan por incluidos en él. */
 export function cuadreBanco(movs, saldos, fuente = 'Débito') {
@@ -13,13 +19,13 @@ export function cuadreBanco(movs, saldos, fuente = 'Débito') {
   const tramos = []
   for (let i = 1; i < lista.length; i++) {
     const a = lista[i - 1], b = lista[i], s = sumar(desdeHasta(movs, fuente, a.fecha, b.fecha))
-    const esperado = Number(a.saldo) + s.ingresos - s.gastos
+    const esperado = Number(a.saldo) + s.ingresos - s.gastos + s.traspasos
     tramos.push({ desde: a.fecha, hasta: b.fecha, real: Number(b.saldo), esperado, diff: Number(b.saldo) - esperado })
   }
   const ultimo = lista[lista.length - 1]
   const despues = desdeHasta(movs, fuente, ultimo.fecha, null).sort((a, b) => dia(b).localeCompare(dia(a)) || (b.id || 0) - (a.id || 0))
   const s = sumar(despues)
-  return { fuente, ultimo: { ...ultimo, saldo: Number(ultimo.saldo) }, ingresos: s.ingresos, gastos: s.gastos, netoDesde: s.ingresos - s.gastos, countDesde: despues.length, movimientos: despues, estimado: Number(ultimo.saldo) + s.ingresos - s.gastos, tramos }
+  return { fuente, ultimo: { ...ultimo, saldo: Number(ultimo.saldo) }, ingresos: s.ingresos, gastos: s.gastos, traspasos: s.traspasos, netoDesde: s.ingresos - s.gastos + s.traspasos, countDesde: despues.length, movimientos: despues, estimado: Number(ultimo.saldo) + s.ingresos - s.gastos + s.traspasos, tramos }
 }
 
 export function renderCuadre(root, c, h) {
@@ -50,6 +56,7 @@ export function renderCuadre(root, c, h) {
         <li><span>Saldo en el banco · ${esc(fecha(c.ultimo.fecha))}</span><b>${esc(fmt(c.ultimo.saldo))}</b></li>
         <li><span>+ Ingresos desde entonces</span><b class="pos">+${esc(fmt(c.ingresos))}</b></li>
         <li><span>− Gastos desde entonces</span><b class="neg">−${esc(fmt(c.gastos))}</b></li>
+        ${c.traspasos ? `<li><span>↔ Traspasos a tus cuentas y pago de tarjetas</span><b>${c.traspasos > 0 ? '+' : '−'}${esc(fmt(Math.abs(c.traspasos)))}</b></li>` : ''}
         <li class="total"><span>= Saldo estimado</span><b>${esc(fmt(c.estimado))}</b></li>
       </ol>
       ${estado}
