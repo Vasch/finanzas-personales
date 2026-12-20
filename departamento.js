@@ -10,6 +10,31 @@ const PURCHASE = ['Crédito Hipotecario (PIE)', 'Crédito Hipotecario: Corredora
 export const isDividend = m => m.categoria === 'Crédito Hipotecario' && /dividendo/i.test(m.descripcion || '') && amount(m) > 0
 const isCommonFee = m => m.categoria === 'Gastos Comunes' && amount(m) > 0
 
+// Tasa mensual implícita: la que lleva el crédito original al saldo informado por el banco en fecha_ref.
+function tasaMensual(c) {
+  const L = Number(c.monto_credito_uf), n = Number(c.plazo_cuotas), k = Number(c.cuotas_pagadas_ref), B = Number(c.saldo_uf_ref)
+  if (!(L > 0 && n > 0 && k >= 0 && B > 0)) return null
+  const saldo = r => { const P = L * r / (1 - (1 + r) ** -n), f = (1 + r) ** k; return L * f - P * (f - 1) / r }
+  let lo = 1e-5, hi = 0.03
+  for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (saldo(mid) > B) hi = mid; else lo = mid }
+  return (lo + hi) / 2
+}
+export const COSTO_VENTA = 0.0238 // corredora 2% + IVA
+
+/** Saldo de la deuda en UF después de `pagadas` cuotas y lo recuperable si se vende al precio de compra. */
+export function deptoPatrimonio(c, pagadas, uf) {
+  if (!c) return null
+  const r = tasaMensual(c), L = Number(c.monto_credito_uf), n = Number(c.plazo_cuotas)
+  let saldo = Number(c.saldo_uf_ref)
+  if (r) { const P = L * r / (1 - (1 + r) ** -n); for (let i = Number(c.cuotas_pagadas_ref); i < pagadas; i++) saldo = saldo * (1 + r) - P }
+  saldo = Math.max(0, saldo)
+  const precio = Number(c.precio_uf), costoVenta = precio * COSTO_VENTA
+  const propioUF = precio - saldo, recuperableUF = propioUF - costoVenta
+  return { saldoUF: saldo, precioUF: precio, propioUF, costoVentaUF: costoVenta, recuperableUF, amortizadoUF: L - saldo, pieUF: Number(c.pie_uf),
+    pctPropio: propioUF / precio, tasaAnual: r ? ((1 + r) ** 12 - 1) : null, uf,
+    recuperable: uf ? Math.round(recuperableUF * uf) : null, propio: uf ? Math.round(propioUF * uf) : null, saldoCLP: uf ? Math.round(saldo * uf) : null, precioCLP: uf ? Math.round(precio * uf) : null }
+}
+
 export function deptoSnapshot(movs, credit, nowMonth, ufHoy = null) {
   const dividends = movs.filter(isDividend).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)))
   const c = credit || null
@@ -51,7 +76,8 @@ export function deptoSnapshot(movs, credit, nowMonth, ufHoy = null) {
     paidCLP: sum(dividends), endMonth, nextMonth, nextDay,
     fees, feeMonths, fees12, feeAvg,
     monthlyCost: (last ? amount(last) : 0) + feeAvg,
-    purchaseRows, purchaseTotal
+    purchaseRows, purchaseTotal,
+    patrimonio: c ? deptoPatrimonio(c, paid, uf) : null
   }
 }
 
@@ -111,5 +137,18 @@ export function renderDepto(root, movs, credit, h) {
 
   const note = s.credit ? '<p class="plan-note dep-foot">' + homeIcon.replace('<svg', '<svg class="dep-foot-icon"') + ' Cuotas pagadas y saldo según ' + esc(s.credit.fuente || 'el banco') + ', más los dividendos cargados después. "Falta por pagar" multiplica las cuotas que quedan por el dividendo actual en UF y lo convierte con ' + (h.ufHoy ? 'la UF de hoy (' + fmt(s.uf) + ', mindicador.cl)' : 'la UF implícita del último cargo (' + (s.uf ? fmt(s.uf) : '—') + ')') + '; no considera prepagos ni cambios de seguros. Incluye intereses y seguros, por eso es mayor que la deuda.</p>' : ''
 
-  root.innerHTML = hero + kpis + '<div class="plan-grid">' + divCard + feeCard + buyCard + '</div>' + note
+  const pt = s.patrimonio
+  const pieCLP = s.purchaseRows.filter(m => m.categoria === 'Crédito Hipotecario (PIE)').reduce((t, m) => t + amount(m), 0)
+  const interesesCLP = pt && pt.uf ? Math.max(0, s.paidCLP - (pt.amortizadoUF * pt.uf)) : null
+  const ufc = v => pt && pt.uf ? ' · ' + fmt(v * pt.uf) : ''
+  const recCard = pt ? '<section class="dep-rec"><div class="dep-rec-head"><div><p class="eyebrow">LO QUE ES TUYO</p><h3>Llevas pagado del depto</h3></div><strong>' + (pt.propio != null ? fmt(pt.propio) : ufFmt(pt.propioUF)) + '</strong></div>' +
+    '<div class="dep-own" role="img" aria-label="' + (pt.pctPropio * 100).toFixed(1) + '% del departamento pagado"><i class="pie" style="width:' + (pt.pieUF / pt.precioUF * 100) + '%"></i><i class="amort" style="width:' + (pt.amortizadoUF / pt.precioUF * 100) + '%"></i></div>' +
+    '<p class="dep-own-txt"><b>' + (pt.pctPropio * 100).toLocaleString('es-CL', { maximumFractionDigits: 1 }) + '% de lo que costó</b> (' + ufFmt(pt.precioUF, 0) + ')</p>' +
+    '<ol class="dep-calc"><li><span>Pie</span><b>' + ufFmt(pt.pieUF) + ufc(pt.pieUF) + '</b></li>' +
+    '<li><span>+ Capital del crédito pagado en dividendos</span><b>' + ufFmt(pt.amortizadoUF, 2) + ufc(pt.amortizadoUF) + '</b></li>' +
+    '<li class="tot"><span>= Llevas pagado</span><b>' + ufFmt(pt.propioUF, 2) + ufc(pt.propioUF) + '</b></li>' +
+    '<li><span>Deuda que queda (estimada a hoy)</span><b>' + ufFmt(pt.saldoUF, 2) + ufc(pt.saldoUF) + '</b></li></ol>' +
+    '<div class="dep-rec-meta"><div><small>Si vendieras hoy (− corredora 2% + IVA)</small><b>≈ ' + (pt.recuperable != null ? fmt(pt.recuperable) : ufFmt(pt.recuperableUF)) + '</b></div><div><small>Intereses y seguros pagados (no se recuperan)</small><b>' + (interesesCLP != null ? '≈ ' + fmt(interesesCLP) : '—') + '</b></div><div><small>Gastos de compra (no se recuperan)</small><b>' + fmt(Math.max(0, s.purchaseTotal - pieCLP)) + '</b></div></div>' +
+    '<p class="plan-note">Sube con cada dividendo que se registra: el capital pagado se calcula con la tasa implícita del crédito' + (pt.tasaAnual ? ' (' + (pt.tasaAnual * 100).toLocaleString('es-CL', { maximumFractionDigits: 2 }) + '% anual)' : '') + ' desde el saldo informado por el banco. Valor en UF del precio de compra (sin plusvalía), en pesos con la UF del día.</p></section>' : ''
+  root.innerHTML = hero + recCard + kpis + '<div class="plan-grid">' + divCard + feeCard + buyCard + '</div>' + note
 }

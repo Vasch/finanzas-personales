@@ -137,3 +137,18 @@
 .nt-form[hidden]{display:none}
 .nt-svg{max-height:300px}
 .nt-svg-tl{paint-order:stroke;stroke:#0e1524;stroke-width:4px;font-weight:600}
+.cap-card{margin:0 0 16px;padding:20px 22px;border:1px solid #4b4f86;border-radius:20px;background:linear-gradient(130deg,#221f45,#151a30)}
+.cap-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.cap-head .saldo-label{margin-top:4px}
+.cap-head strong{font-size:clamp(30px,5vw,44px);font-weight:730;letter-spacing:-1.5px;color:#eff4ff;font-variant-numeric:tabular-nums}
+.cap-bar{display:flex;height:16px;border-radius:99px;overflow:hidden;margin:14px 0 10px;background:rgba(127,150,190,.16)}
+.cap-bar i{display:block;height:100%}
+.cap-list{list-style:none;margin:0;padding:0}
+.cap-list li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(75,79,134,.45);font-size:14px}
+.cap-list li:last-child{border-bottom:0}
+.cap-dot{width:10px;height:10px;border-radius:3px}
+.cap-name{color:#e3eaf6}.cap-name small{display:block;font-size:11px;color:#9fb1cc}
+.cap-list b{font-variant-numeric:tabular-nums;white-space:nowrap;color:#eff4ff}
+.cap-list em{font-style:normal;font-size:12px;color:#9fb1cc;text-align:right}
+.cap-note{margin:10px 0 0;font-size:12px;color:#9fb1cc;line-height:1.45}
+@media(max-width:620px){.cap-card{padding:18px;border-radius:16px}}

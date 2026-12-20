@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (10) — Capital total y lo pagado del depto
+
+- Resumen: bloque "Capital total" (`capital.js`) bajo el saldo disponible: cuenta corriente + Mercado Pago + inversiones + lo pagado del depto, con barra apilada y % de cada parte. No resta deudas (pedido del propietario: no considerar el Fondo Solidario).
+- Depto: tarjeta "Llevas pagado del depto" = pie + capital amortizado (en UF del precio de compra, pesos con UF del día). El capital se calcula con la tasa mensual implícita que lleva el crédito original al saldo informado por el banco, y avanza con cada dividendo registrado. Muestra también deuda estimada, lo recuperable si vende (− 2% + IVA), intereses y seguros pagados, y gastos de compra no recuperables.
+
 ## 2026-12-20 (9) — Necesarios vs prescindibles con tope
 
 - Bloque al inicio de "¿Dónde va tu dinero?" (`gastos-tipo.js`): barras del mes en curso (necesarios y prescindibles) con línea punteada del tope, proyección a fin de mes por ritmo diario, y barras de los últimos 6 meses con el tope punteado (rojo = mes sobre el tope). Excluye gastos extraordinarios.

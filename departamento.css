@@ -32,3 +32,18 @@
 .dep-foot-icon{width:16px;height:16px;flex:none;margin-top:1px}
 @media(max-width:1000px){.dep-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dep-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){#depto-content{gap:12px}.dep-hero{padding:17px;border-radius:15px}.dep-kpi{padding:12px}.dep-kpi strong{font-size:20px}.dep-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.dep-bars{height:110px;gap:3px}.dep-bar span{font-size:9px}}
+.dep-rec{margin:16px 0;padding:20px;border:1px solid #2f6b4c;border-radius:18px;background:linear-gradient(130deg,rgba(47,107,76,.18),rgba(9,15,28,.25))}
+.dep-rec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.dep-rec-head h3{margin:4px 0 0;font-size:18px}
+.dep-rec-head strong{font-size:clamp(28px,5vw,40px);font-weight:730;letter-spacing:-1px;color:#7fd1a4;font-variant-numeric:tabular-nums}
+.dep-own{display:flex;height:14px;border-radius:99px;background:rgba(127,150,190,.16);overflow:hidden;margin:14px 0 6px}
+.dep-own .pie{background:#5aa982}.dep-own .amort{background:#7fd1a4}
+.dep-own-txt{margin:0 0 12px;font-size:13px;color:var(--text-muted)}.dep-own-txt b{color:var(--text)}
+.dep-calc{list-style:none;margin:0;padding:12px 14px;border-radius:14px;background:rgba(9,15,28,.35);display:grid;gap:7px}
+.dep-calc li{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.dep-calc b{font-variant-numeric:tabular-nums;text-align:right}
+.dep-calc li.tot{border-top:1px solid var(--border);padding-top:7px;font-weight:600}.dep-calc li.tot b{color:#7fd1a4}
+.dep-rec-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.dep-rec-meta div{padding:10px 12px;border-radius:12px;background:rgba(9,15,28,.3)}
+.dep-rec-meta small{display:block;font-size:11px;color:var(--text-muted)}.dep-rec-meta b{display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.dep-rec{padding:16px}.dep-rec-meta{grid-template-columns:1fr}.dep-calc li{flex-direction:column;gap:2px}.dep-calc b{text-align:left}}
