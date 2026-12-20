@@ -36,7 +36,7 @@ export function renderInversiones(root, s, h) {
       <dl class="inv-meta"><div><dt>Acciones</dt><dd>${a.cantidad != null ? esc(a.cantidad.toLocaleString('es-CL')) : '—'}</dd></div><div><dt>Precio hoy</dt><dd>${precio != null ? esc(fmt(precio)) : '—'}</dd></div><div><dt>Precio promedio compra</dt><dd>${pc != null ? esc(fmt(pc)) : '—'}</dd></div><div><dt>Invertido</dt><dd>${a.costo != null ? esc(fmt(a.costo)) : '—'}</dd></div></dl>
     </article>`
   }
-  const filaOtro = o => `<li><div><b>${esc(o.nombre || o.instrumento)}</b><small>${esc(o.tipo)} · ${esc(o.cuenta)}${o.valor == null && o.costo != null ? ' · comprado en ' + esc(fmt(o.costo)) : ''}</small></div><strong>${o.valor != null ? esc(fmt(o.valor)) : 'Sin valor'}</strong></li>`
+  const filaOtro = o => `<li><div><b>${esc(o.nombre || o.instrumento)}</b><small>${esc(o.tipo)} · ${esc(o.cuenta)}${o.costo != null ? ' · comprado en ' + esc(fmt(o.costo)) : ''}${o.valor != null && o.costo != null ? ' · ' + esc(pct(o.valor - o.costo, o.costo)) : ''}</small></div><strong>${o.valor != null ? esc(fmt(o.valor)) : 'Sin valor'}</strong></li>`
   root.innerHTML = `<section class="inv-hero">
       <p class="saldo-kicker">INVERSIONES · AL ${esc(fecha(s.fecha).toUpperCase())}</p>
       <p class="saldo-label">Total invertido</p>
@@ -48,5 +48,5 @@ export function renderInversiones(root, s, h) {
     <div class="inv-list">${s.acciones.map(filaAccion).join('')}</div>
     <div class="st-heading"><div><p class="eyebrow">OTRAS INVERSIONES</p><h2>Fondos, APV y otros</h2></div></div>
     <ul class="inv-otros card dashboard-card">${s.otros.map(filaOtro).join('')}</ul>
-    <p class="hint inv-foot">Para actualizar los valores, envía a Claude un pantallazo de "Mis inversiones" del banco.</p>`
+    <p class="hint inv-foot">Acciones y cripto se actualizan solas cada día hábil después del cierre de la bolsa (precios de Yahoo Finance y CoinGecko). Fondo mutuo y APV: envía a Claude un pantallazo para actualizarlos.</p>`
 }

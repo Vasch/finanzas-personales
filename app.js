@@ -8,7 +8,7 @@ import { renderDepto } from './departamento.js?v=3'
 import { cuadreBanco, renderCuadre } from './saldos.js?v=3'
 import { renderAjustes } from './ajustes.js?v=1'
 import { mpResumen, renderMP } from './mercadopago.js?v=2'
-import { inversionesSnapshot, renderInversiones } from './inversiones.js?v=1'
+import { inversionesSnapshot, renderInversiones } from './inversiones.js?v=2'
 import { deudasSnapshot, renderDeudas } from './deudas.js?v=4'
 import { getIndicadores } from './indicadores.js?v=1'
 

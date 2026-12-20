@@ -2,6 +2,11 @@
 
 Formato: fecha · qué se hizo · por qué. Lo más nuevo arriba.
 
+## 2026-12-20 (8) — Precios automáticos de inversiones
+
+- Edge Function `precios` (código en `supabase/functions/precios/`): acciones chilenas desde Yahoo Finance (símbolo + .SN) y cripto desde CoinGecko en CLP; inserta una foto diaria en `inversiones` (nota "Precio automático…"). pg_cron `precios-inversiones` lun–vie 21:23 UTC (después del cierre). Primera corrida coincide con los valores del banco.
+- Fondo mutuo y APV siguen siendo manuales.
+
 ## 2026-12-20 (7) — Deuda universitaria completa
 
 - Tabla `deuda_pagos` (RLS) para pagos anteriores a los movimientos cargados, tomados de comprobantes bancarios del correo. La pestaña los suma a los de `movimientos` sin duplicar (mismo monto ±3 días).
